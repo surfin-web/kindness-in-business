@@ -31,6 +31,7 @@ async function testBuild() {
             name: 'ignore-imports',
             setup(build) {
                 build.onResolve({ filter: /.*/ }, args => {
+                    if (args.kind === 'entry-point') return null;
                     return { path: args.path, external: true };
                 });
             }
