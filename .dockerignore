@@ -1,0 +1,17 @@
+node_modules
+.output
+dist
+dist-ssr
+.git
+.github
+*.zip
+*.log
+.DS_Store
+**/.DS_Store
+.vscode
+.idea
+e2e
+playwright-report
+test-results
+.wrangler
+.dev.vars

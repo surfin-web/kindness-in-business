@@ -70,12 +70,22 @@ function devTransformErrorLogger(): Plugin {
   };
 }
 
+// Force-enable Nitro with a runnable Node server preset whenever we build OUTSIDE the
+// Lovable build sandbox (i.e. self-hosted: Hostinger Node app, VPS, or local). This makes
+// a plain `npm run build` emit `.output/server/index.mjs`. Inside Lovable, leave it unset
+// so their default Cloudflare deploy pipeline stays intact (matches Lovable's own detection
+// via LOVABLE_SANDBOX / DEV_SERVER__PROJECT_PATH). An explicit SERVER_PRESET always wins.
+const inLovableSandbox =
+  process.env.LOVABLE_SANDBOX === "1" || !!process.env.DEV_SERVER__PROJECT_PATH;
+const serverPreset = process.env.SERVER_PRESET ?? (inLovableSandbox ? undefined : "node_server");
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  ...(serverPreset ? { nitro: { preset: serverPreset } } : {}),
   vite: {
     plugins: [devTransformErrorLogger()],
   },
