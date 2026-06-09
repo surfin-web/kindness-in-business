@@ -49,7 +49,7 @@ export function ErrorState({
           {message}
         </p>
 
-        {typeof process !== 'undefined' && process.env.NODE_ENV === "development" && (
+        {(typeof process !== 'undefined' && process.env.NODE_ENV === "development" || (typeof window !== 'undefined' && window.location.hostname.includes('lovable.app'))) && (
           <div className="mb-8 max-w-2xl overflow-auto rounded-lg bg-red-50 p-4 text-left text-xs font-mono text-red-800 border border-red-100">
             <p className="font-bold mb-2">{error.name}: {error.message}</p>
             <pre className="whitespace-pre-wrap opacity-80">{error.stack?.split('\n').slice(0, 5).join('\n')}</pre>
