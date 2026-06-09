@@ -4,20 +4,20 @@ const PILLARS = [
   {
     number: "01",
     eyebrow: "First of all",
-    title: "Promoting Cultural Sensitivity in the Workplace",
+    title: "Promoting Cultural Sensitivity",
     body: "Discover strategies to foster cultural sensitivity, embrace diversity, and promote inclusivity in your business. Enhance teamwork, communication, and productivity through cultural awareness.",
   },
   {
     number: "02",
     eyebrow: "Not to mention",
-    title: "Cultural Sensitivity in the Workplace",
-    body: "Learn how to foster a culture of cultural sensitivity in the workplace, promoting inclusivity and respect among employees. Enhance your understanding of diverse perspectives and create a harmonious work environment.",
+    title: "Executive Performance",
+    body: "Individual performance is amplified when leaders model kindness. We guide executives in developing a leadership style that balances high expectations with a supportive environment.",
   },
   {
     number: "03",
     eyebrow: "And let's not forget",
-    title: "Building Strong Interpersonal Relationships",
-    body: "Discover strategies to build strong interpersonal relationships with customers and staff. Improve communication skills, resolve conflicts, and foster collaboration to enhance productivity and create positive working relationships.",
+    title: "Customer & Client Experience",
+    body: "External kindness reflects internal culture. We help you transform your customer service and client relationship management by embedding kindness into every touchpoint.",
   },
 ];
 

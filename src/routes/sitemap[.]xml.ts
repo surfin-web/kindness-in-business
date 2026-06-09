@@ -13,8 +13,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Correct way to access the native request in TanStack Start
         const req = (ctx as any).request as Request;
         const host = req?.headers?.get("host") || "kindnessinbusiness.co.uk";
-        const protocol = host.includes("localhost") || host.includes(".lovable.app") || host.includes(".lovableproject.com") ? "https" : "https";
-        const origin = `${protocol}://${host}`;
+        // Always use https for the sitemap URLs
+        const origin = `https://${host}`;
 
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
