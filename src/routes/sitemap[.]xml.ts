@@ -9,11 +9,8 @@ interface SitemapEntry {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async (ctx) => {
-        // Correct way to access the native request in TanStack Start
-        const req = (ctx as any).request as Request;
-        const host = req?.headers?.get("host") || "kindnessinbusiness.co.uk";
-        // Always use https for the sitemap URLs
+      GET: async ({ request }: { request: Request }) => {
+        const host = request?.headers?.get("host") || "kindnessinbusiness.co.uk";
         const origin = `https://${host}`;
 
         const entries: SitemapEntry[] = [
