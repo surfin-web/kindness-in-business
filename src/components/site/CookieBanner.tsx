@@ -5,9 +5,10 @@ export function CookieBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (getConsent() === null) {
+    const consent = getConsent();
+    if (consent === null) {
       // Small delay so it doesn't pop on the LCP frame
-      const t = setTimeout(() => setVisible(true), 600);
+      const t = setTimeout(() => setVisible(true), 1200);
       return () => clearTimeout(t);
     }
   }, []);
