@@ -25,14 +25,34 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H "${{ vars.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || true
 
+      # SSH from GitHub runners to the VPS occasionally times out (transient
+      # network/edge rate-limiting on the host side). Retry a few times so a
+      # transient timeout doesn't fail the whole deploy.
       - name: Sync source to VPS
         run: |
-          rsync -az --delete \
-            --exclude '.git' --exclude 'node_modules' --exclude '.output' --exclude 'dist' \
-            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-            ./ "root@${{ vars.VPS_HOST }}:/opt/kindness-app/"
+          SSH_OPTS="-i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ConnectionAttempts=3"
+          n=0
+          until [ "$n" -ge 5 ]; do
+            rsync -az --delete \
+              --exclude '.git' --exclude 'node_modules' --exclude '.output' --exclude 'dist' \
+              -e "ssh $SSH_OPTS" \
+              ./ "root@${{ vars.VPS_HOST }}:/opt/kindness-app/" && exit 0
+            n=$((n + 1))
+            echo "rsync attempt $n failed; retrying in 20s..."
+            sleep 20
+          done
+          echo "rsync failed after $n attempts" >&2
+          exit 1
 
       - name: Build & deploy on VPS
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new \
-            "root@${{ vars.VPS_HOST }}" 'bash /opt/kindness-app/run.sh'
+          SSH_OPTS="-i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ConnectionAttempts=3"
+          n=0
+          until [ "$n" -ge 5 ]; do
+            ssh $SSH_OPTS "root@${{ vars.VPS_HOST }}" 'bash /opt/kindness-app/run.sh' && exit 0
+            n=$((n + 1))
+            echo "ssh deploy attempt $n failed; retrying in 20s..."
+            sleep 20
+          done
+          echo "deploy failed after $n attempts" >&2
+          exit 1
