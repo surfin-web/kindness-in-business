@@ -10,9 +10,11 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:smoke": "playwright test",
+    "test:smoke": "npm run typecheck && npm run build && playwright test",
+    "deployment:smoke": "npm run typecheck && npm run build && playwright test",
     "check-copy": "node scripts/check-copy.js"
   },
   "dependencies": {
