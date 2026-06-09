@@ -11,6 +11,9 @@ import { Footer } from "@/components/site/Footer";
 import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
 import { CookieBanner } from "@/components/site/CookieBanner";
 
+  beforeLoad: () => {
+    console.log(`[route] accessing homepage at ${new Date().toISOString()}`);
+  },
 export const Route = createFileRoute("/")({
   head: () => {
     // Dynamic host detection for canonicals and OG images

@@ -7,14 +7,20 @@ interface SitemapEntry {
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
+  beforeLoad: () => {
+    console.log(`[route] accessing sitemap.xml at ${new Date().toISOString()}`);
+  },
   server: {
     handlers: {
       GET: async ({ request }: { request: Request }) => {
         const startedAt = Date.now();
+        const requestId = Math.random().toString(36).substring(7);
         try {
           const host =
             request?.headers?.get("host") || "kindnessinbusiness.co.uk";
           const origin = `https://${host}`;
+
+          console.log(`[sitemap.xml] [${requestId}] starting generation for host=${host}`);
 
           const entries: SitemapEntry[] = [
             { path: "/", changefreq: "weekly", priority: "1.0" },
@@ -39,20 +45,20 @@ export const Route = createFileRoute("/sitemap.xml")({
             `</urlset>`,
           ].join("\n");
 
+          const duration = Date.now() - startedAt;
           console.log(
-            `[sitemap.xml] generated ${entries.length} entry(ies) for host=${host} in ${Date.now() - startedAt}ms`,
+            `[sitemap.xml] [${requestId}] successfully generated ${entries.length} entry(ies) in ${duration}ms`,
           );
 
           return new Response(xml, {
             headers: {
               "Content-Type": "application/xml",
               "Cache-Control": "public, max-age=3600",
+              "X-Sitemap-Duration": `${duration}ms`,
             },
           });
         } catch (error) {
-          // Surface the underlying error to dev/server logs so future failures
-          // don't appear as a generic 500 with no stack.
-          console.error("[sitemap.xml] generation failed", error);
+          console.error(`[sitemap.xml] [${requestId}] generation failed`, error);
           const message =
             error instanceof Error ? `${error.name}: ${error.message}` : String(error);
           return new Response(
