@@ -84,7 +84,7 @@ function Index() {
       <Pillars />
       <AboutSection />
       <Principles />
-      <AIConversationPreview />
+      <KindnessConversation />
       <ContactForm />
       <Footer />
       <StickyMobileCTA />
