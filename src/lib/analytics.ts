@@ -25,10 +25,10 @@ if (typeof window !== "undefined") {
   // Listen for consent changes to flush the buffer
   onConsentChange((consent) => {
     if (consent === "accepted") {
-      while (eventBuffer.length > 0) {
-        const item = eventBuffer.shift();
-        if (item) track(item.event, item.payload);
-      }
+      // Create a shallow copy to safely drain the buffer without infinite loops
+      const events = [...eventBuffer];
+      eventBuffer.length = 0;
+      events.forEach((item) => track(item.event, item.payload));
     }
   });
 }
