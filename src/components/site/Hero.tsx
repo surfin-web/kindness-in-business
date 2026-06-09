@@ -44,7 +44,7 @@ export function Hero() {
 
           <p className="mt-10 flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-muted-foreground">
             <span className="h-px w-6 bg-brass" aria-hidden />
-            A new AI-guided conversation experience is coming soon
+            A new guided conversation about kindness in business is about to begin
           </p>
         </div>
 
