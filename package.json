@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "npm run check-copy && vite build",
+    "build": "npm run check-copy && npm run check-icons && vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -15,7 +15,8 @@
     "test:routes": "node scripts/test-routes-build.js",
     "test:smoke": "npm run typecheck && npm run test:routes && npm run build && playwright test",
     "deployment:smoke": "npm run typecheck && npm run test:routes && npm run build && playwright test",
-    "check-copy": "node scripts/check-copy.js"
+    "check-copy": "node scripts/check-copy.js",
+    "check-icons": "node scripts/check-icons.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
