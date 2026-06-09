@@ -119,13 +119,10 @@
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
-  /* Touch targets — minimum 44x44 for interactive elements on mobile */
+  /* Touch targets — minimum 44px height for primary interactive elements on touch devices */
   @media (pointer: coarse) {
-    button, a[href], input[type="checkbox"], input[type="radio"] {
+    button, a[href].inline-flex {
       min-height: 44px;
-    }
-    input[type="checkbox"], input[type="radio"] {
-      min-width: 44px;
     }
   }
   img, picture, video {
