@@ -50,9 +50,41 @@ export function ErrorState({
         </p>
 
         {(typeof process !== 'undefined' && process.env.NODE_ENV === "development" || (typeof window !== 'undefined' && window.location.hostname.includes('lovable.app'))) && (
-          <div className="mb-8 max-w-2xl overflow-auto rounded-lg bg-red-50 p-4 text-left text-xs font-mono text-red-800 border border-red-100">
-            <p className="font-bold mb-2">{error.name}: {error.message}</p>
-            <pre className="whitespace-pre-wrap opacity-80">{error.stack?.split('\n').slice(0, 5).join('\n')}</pre>
+          <div className="mb-8 max-w-2xl overflow-auto rounded-lg bg-red-50 p-4 text-left text-xs font-mono text-red-800 border border-red-100 space-y-2">
+            <div>
+              <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Error</p>
+              <p className="font-bold break-all">{error.name}: {error.message || "(no message)"}</p>
+            </div>
+            {typeof window !== "undefined" && (
+              <div>
+                <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Route</p>
+                <p className="break-all">{window.location.pathname}{window.location.search}{window.location.hash}</p>
+                <p className="break-all opacity-70">{window.location.href}</p>
+              </div>
+            )}
+            {(() => {
+              const anyErr = error as unknown as { status?: number; statusText?: string; response?: { status?: number; statusText?: string; url?: string }; url?: string; cause?: unknown };
+              const status = anyErr.status ?? anyErr.response?.status;
+              const statusText = anyErr.statusText ?? anyErr.response?.statusText;
+              const failingUrl = anyErr.url ?? anyErr.response?.url;
+              if (!status && !failingUrl && !anyErr.cause) return null;
+              return (
+                <div>
+                  <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Failed Request</p>
+                  {status && <p>HTTP {status} {statusText ?? ""}</p>}
+                  {failingUrl && <p className="break-all">{failingUrl}</p>}
+                  {anyErr.cause != null && <p className="break-all">cause: {String((anyErr.cause as { message?: string }).message ?? anyErr.cause)}</p>}
+                </div>
+              );
+            })()}
+            <div>
+              <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">User Agent</p>
+              <p className="break-all opacity-70">{typeof navigator !== "undefined" ? navigator.userAgent : "n/a"}</p>
+            </div>
+            <div>
+              <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Stack</p>
+              <pre className="whitespace-pre-wrap opacity-80">{error.stack?.split('\n').slice(0, 8).join('\n') ?? "(no stack)"}</pre>
+            </div>
           </div>
         )}
 
