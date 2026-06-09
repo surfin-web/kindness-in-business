@@ -3,7 +3,7 @@ import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
 
 export function StickyMobileCTA() {
   return (
-    <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-ivory/95 backdrop-blur-md">
+    <aside className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-ivory/95 backdrop-blur-md">
       <div className="grid grid-cols-2">
         <a
           href={WHATSAPP_URL}
@@ -22,6 +22,6 @@ export function StickyMobileCTA() {
           <Mail className="h-4 w-4" /> Contact
         </a>
       </div>
-    </div>
+    </aside>
   );
 }

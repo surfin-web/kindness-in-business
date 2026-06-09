@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Menu, X, MessageCircle } from "lucide-react";
 import { WordMark } from "./WordMark";
 import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
@@ -15,12 +15,13 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const onScroll = useCallback(() => setScrolled(window.scrollY > 12), []);
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [onScroll]);
 
   return (
     <header
@@ -30,6 +31,10 @@ export function Header() {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10 lg:py-5">
         <WordMark />
+
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:bg-ivory focus:p-4 focus:text-navy-deep focus:border focus:border-brass">
+          Skip to main content
+        </a>
 
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-9">
           {NAV.map((n) => (
@@ -68,6 +73,7 @@ export function Header() {
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
+          type="button"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>

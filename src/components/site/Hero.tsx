@@ -57,6 +57,7 @@ export function Hero() {
               width={1080}
               height={1350}
               fetchPriority="high"
+              loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-charcoal/20 to-transparent" aria-hidden />
           </div>

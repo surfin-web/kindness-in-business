@@ -5,7 +5,9 @@ interface Props {
   body: string;
 }
 
-export function PillarCard({ number, eyebrow, title, body }: Props) {
+import React from "react";
+
+export const PillarCard = React.memo(function PillarCard({ number, eyebrow, title, body }: Props) {
   return (
     <article className="group relative flex flex-col bg-card p-8 lg:p-10 border border-border hover:border-brass/60 transition-colors">
       <div className="flex items-center justify-between">
@@ -19,4 +21,4 @@ export function PillarCard({ number, eyebrow, title, body }: Props) {
       <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{body}</p>
     </article>
   );
-}
+});

@@ -83,18 +83,20 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <main className="min-h-screen bg-background">
+    <>
       <Header />
-      <Hero />
-      <ExecutiveTension />
-      <Pillars />
-      <AboutSection />
-      <Principles />
-      <KindnessConversation />
-      <ContactForm />
+      <main className="min-h-screen bg-background" id="main-content">
+        <Hero />
+        <ExecutiveTension />
+        <Pillars />
+        <AboutSection />
+        <Principles />
+        <KindnessConversation />
+        <ContactForm />
+      </main>
       <Footer />
       <StickyMobileCTA />
       <CookieBanner />
-    </main>
+    </>
   );
 }
