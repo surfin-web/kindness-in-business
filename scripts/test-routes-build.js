@@ -31,17 +31,14 @@ async function testBuild() {
             name: 'ignore-imports',
             setup(build) {
                 build.onResolve({ filter: /.*/ }, args => {
-                    if (args.path.startsWith('.') || args.path.startsWith('@/')) {
-                        return { path: args.path, external: true };
-                    }
-                    return { external: true };
+                    return { path: args.path, external: true };
                 });
             }
         }]
       });
-      console.log(\`✅ \${file} compiled successfully\`);
+      console.log(`✅ ${file} compiled successfully`);
     } catch (e) {
-      console.error(\`❌ \${file} failed to compile:\`);
+      console.error(`❌ ${file} failed to compile:`);
       console.error(e.message);
       hasError = true;
     }
