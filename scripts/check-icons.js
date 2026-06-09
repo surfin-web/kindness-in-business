@@ -25,9 +25,13 @@ const required = [
 
 // Tiny PNG dimension reader (IHDR chunk).
 function readPngDims(absPath) {
-  const buf = readFileSync(absPath);
-  if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) return null;
-  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  try {
+    const buf = readFileSync(absPath);
+    if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) return null;
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  } catch (err) {
+    return null;
+  }
 }
 
 const issues = [];
@@ -39,7 +43,14 @@ for (const item of required) {
     issues.push({ ...item, reason: "MISSING" });
     continue;
   }
-  const { size } = statSync(abs);
+  let stats;
+  try {
+    stats = statSync(abs);
+  } catch (err) {
+    issues.push({ ...item, reason: `failed to read file: ${err.message}` });
+    continue;
+  }
+  const size = stats.size;
   if (size < item.minSize) {
     issues.push({ ...item, reason: `too small (${size}b < ${item.minSize}b)` });
     continue;
@@ -66,11 +77,19 @@ const manifestAbs = resolve(root, "public/site.webmanifest");
 if (existsSync(manifestAbs)) {
   try {
     const manifest = JSON.parse(readFileSync(manifestAbs, "utf8"));
-    for (const icon of manifest.icons ?? []) {
-      const rel = icon.src.replace(/^\//, "");
-      const abs = resolve(root, "public", rel);
-      if (!existsSync(abs)) {
-        issues.push({ path: `public/${rel}`, url: icon.src, minSize: 0, reason: `referenced by site.webmanifest but MISSING` });
+    if (!manifest.icons || !Array.isArray(manifest.icons)) {
+      issues.push({ path: "public/site.webmanifest", url: "/site.webmanifest", minSize: 0, reason: "missing 'icons' array" });
+    } else {
+      for (const icon of manifest.icons) {
+        if (!icon.src) {
+          issues.push({ path: "public/site.webmanifest", url: "/site.webmanifest", minSize: 0, reason: "icon missing 'src' property" });
+          continue;
+        }
+        const rel = icon.src.replace(/^\//, "");
+        const abs = resolve(root, "public", rel);
+        if (!existsSync(abs)) {
+          issues.push({ path: `public/${rel}`, url: icon.src, minSize: 0, reason: `referenced by site.webmanifest but MISSING` });
+        }
       }
     }
   } catch (err) {
@@ -85,7 +104,7 @@ if (issues.length) {
   console.error("  file".padEnd(48) + "url".padEnd(36) + "problem");
   console.error("  " + "-".repeat(96));
   for (const i of issues) {
-    console.error("  " + i.path.padEnd(46) + " " + i.url.padEnd(34) + " " + i.reason);
+    console.error("  " + (i.path || "").padEnd(46) + " " + (i.url || "").padEnd(34) + " " + (i.reason || "unknown error"));
   }
   console.error(
     "\n  Fix: regenerate missing assets with ImageMagick, e.g.\n" +
