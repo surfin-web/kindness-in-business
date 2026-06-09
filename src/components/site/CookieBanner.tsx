@@ -13,12 +13,16 @@ export function CookieBanner() {
     }
   }, []);
 
-  if (!visible) return null;
-
+  // IMPORTANT: hooks MUST be called before any early return to satisfy
+  // the Rules of Hooks. Returning before useCallback caused React error #310
+  // ("Rendered more hooks than during the previous render") when `visible`
+  // flipped from false to true on a re-render.
   const choose = useCallback((v: "accepted" | "rejected") => {
     setConsent(v);
     setVisible(false);
   }, []);
+
+  if (!visible) return null;
 
   return (
     <div

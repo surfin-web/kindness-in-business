@@ -12,6 +12,7 @@ import { Home, Map } from "lucide-react";
 import appCss from "../styles.css?url";
 import { ErrorState } from "@/components/ErrorState";
 import { PendingState } from "@/components/PendingState";
+import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 
 function NotFoundComponent() {
   return (
@@ -108,8 +109,10 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <Outlet />
-    </QueryClientProvider>
+    <GlobalErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+      </QueryClientProvider>
+    </GlobalErrorBoundary>
   );
 }
