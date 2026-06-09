@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Mail, MessageCircle, Sparkle } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import { EMAIL_HREF, WHATSAPP_URL, track } from "@/lib/analytics";
 
 const PATHS = [
@@ -14,7 +14,7 @@ type Path = (typeof PATHS)[number];
 const REFLECTIONS: Record<Path, { intro: string; points: string[] }> = {
   "Cultural Sensitivity": {
     intro:
-      "Let's begin with context, respect and performance. Three structured reflections to start with:",
+      "Let's begin with three points of reflection: context, respect and consistency. In international business, misunderstanding is often not a lack of goodwill, but a lack of shared reference.",
     points: [
       "Map the cultural backgrounds, languages and communication norms present on the team — not as labels, but as working preferences.",
       "Audit which meeting rituals reward dominant voices and which create room for quieter, equally senior contributions.",
@@ -50,7 +50,7 @@ const REFLECTIONS: Record<Path, { intro: string; points: string[] }> = {
   },
 };
 
-export function AIConversationPreview() {
+export function KindnessConversation() {
   const [path, setPath] = useState<Path | null>(null);
   const [started, setStarted] = useState(false);
   const [email, setEmail] = useState("");
@@ -59,13 +59,13 @@ export function AIConversationPreview() {
 
   const handlePath = (p: Path) => {
     if (!started) {
-      track("ai_chat_start");
+      track("guided_conversation_start");
       setStarted(true);
     }
     setPath(p);
     setSubmitted(false);
     setError(null);
-    track("ai_path_selected", { path: p });
+    track("conversation_path_selected", { path: p });
   };
 
   const reflection = useMemo(() => (path ? REFLECTIONS[path] : null), [path]);
@@ -78,24 +78,34 @@ export function AIConversationPreview() {
       return;
     }
     setError(null);
-    track("ai_lead_submitted", { path, email: trimmed });
+    track("guided_reflection_requested", { path });
+    track("conversation_lead_submitted", { path, email: trimmed });
     // TODO: POST to /api/lead once Lovable Cloud / CRM is connected.
     setSubmitted(true);
   };
 
   return (
-    <section id="ai" className="bg-navy-deep text-ivory py-24 lg:py-32 relative overflow-hidden">
+    <section
+      id="conversation"
+      className="bg-navy-deep text-ivory py-24 lg:py-32 relative overflow-hidden"
+    >
       <div className="absolute top-0 left-0 right-0 h-px bg-brass/50" aria-hidden />
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <div className="lg:col-span-5">
-          <span className="eyebrow text-brass-soft">AI Conversation · Coming soon</span>
+          <span className="eyebrow text-brass-soft">The Kindness Conversation™</span>
           <h2 className="mt-5 font-serif text-4xl leading-tight lg:text-5xl">
-            A new conversation about kindness in business is about to begin.
+            A private guided experience shaped by real business practice, cultural understanding
+            and human insight.
           </h2>
           <p className="mt-6 text-base leading-relaxed text-ivory/75 lg:text-lg">
-            A private AI-guided experience designed to offer structured reflections on cultural
+            A refined conversational journey designed to help leaders reflect on cultural
             sensitivity, interpersonal relationships, individual performance and customer
             experience.
+          </p>
+          <p className="mt-5 text-base leading-relaxed text-ivory/70">
+            Rooted in experience, respect and practical results, The Kindness Conversation™ offers
+            structured reflections for executives and organisations seeking a more thoughtful way
+            to improve how people work together.
           </p>
           <p className="mt-6 text-xs text-ivory/55 leading-relaxed border-l border-brass/40 pl-4">
             This experience offers structured reflections and is not a substitute for professional
@@ -107,17 +117,18 @@ export function AIConversationPreview() {
           <div className="bg-ivory text-charcoal border border-brass/30 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.5)]">
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <div className="flex items-center gap-2">
-                <Sparkle className="h-4 w-4 text-brass" />
+                <span className="h-px w-5 bg-brass" aria-hidden />
                 <span className="text-xs uppercase tracking-[0.22em] text-charcoal/70">
-                  Kindness · Conversation preview
+                  The Kindness Conversation™ · Preview
                 </span>
               </div>
-              <span className="text-[10px] uppercase tracking-widest text-brass">Preview</span>
+              <span className="text-[10px] uppercase tracking-widest text-brass">Confidential</span>
             </div>
 
             <div className="p-6 lg:p-8 space-y-5">
-              <Bubble role="ai">
-                What leadership challenge would you like to approach with more clarity?
+              <Bubble role="guide">
+                Welcome to The Kindness Conversation™. What business relationship would you like to
+                approach with more clarity?
               </Bubble>
 
               <div>
@@ -143,21 +154,29 @@ export function AIConversationPreview() {
 
               {reflection && (
                 <div className="fade-up space-y-4 border-t border-border pt-5">
-                  <Bubble role="user">I'd like to reflect on {path?.toLowerCase()}.</Bubble>
-                  <Bubble role="ai">
+                  <Bubble role="visitor">
+                    I'd like to reflect on {path?.toLowerCase()}.
+                  </Bubble>
+                  <Bubble role="guide">
                     <span className="block">{reflection.intro}</span>
                     <ol className="mt-3 space-y-2 list-decimal pl-5 text-charcoal/85">
                       {reflection.points.map((pt, i) => (
-                        <li key={i} className="leading-relaxed">{pt}</li>
+                        <li key={i} className="leading-relaxed">
+                          {pt}
+                        </li>
                       ))}
                     </ol>
+                  </Bubble>
+                  <Bubble role="guide">
+                    Would you like to receive a structured reflection by email or continue this
+                    conversation confidentially?
                   </Bubble>
 
                   {!submitted ? (
                     <form onSubmit={handleSubmit} className="border-t border-border pt-5">
                       <p className="text-sm text-charcoal/80">
-                        To continue this reflection privately — including a tailored follow-up
-                        for your context — leave your email or move to WhatsApp.
+                        Leave your professional email to receive a tailored structured reflection,
+                        or continue privately on WhatsApp.
                       </p>
                       <div className="mt-3 flex flex-col sm:flex-row gap-2">
                         <input
@@ -165,7 +184,7 @@ export function AIConversationPreview() {
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          aria-label="Your email"
+                          aria-label="Your professional email"
                           placeholder="your@email.com"
                           maxLength={254}
                           className="flex-1 border border-border bg-background px-4 py-3 text-sm focus:outline-none focus:border-brass"
@@ -174,31 +193,33 @@ export function AIConversationPreview() {
                           type="submit"
                           className="bg-navy-deep px-5 py-3 text-sm text-ivory hover:bg-charcoal transition-colors"
                         >
-                          Continue
+                          Begin the conversation
                         </button>
                         <a
                           href={WHATSAPP_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => track("whatsapp_click", { location: "ai_chat" })}
+                          onClick={() =>
+                            track("whatsapp_click", { location: "kindness_conversation" })
+                          }
                           className="inline-flex items-center justify-center gap-2 border border-border px-5 py-3 text-sm hover:border-brass transition-colors"
                         >
                           <MessageCircle className="h-4 w-4" /> WhatsApp
                         </a>
                       </div>
-                      {error && (
-                        <p className="mt-2 text-xs text-destructive">{error}</p>
-                      )}
+                      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
                     </form>
                   ) : (
                     <div className="border-t border-border pt-5 fade-up">
                       <p className="text-sm text-charcoal/85">
-                        Thank you. We will be in touch with a private invitation when the experience
-                        opens. In the meantime, your reflections above are yours to keep.
+                        Thank you. A structured reflection will be sent to you privately. In the
+                        meantime, your reflections above are yours to keep.
                       </p>
                       <a
                         href={EMAIL_HREF}
-                        onClick={() => track("email_click", { location: "ai_chat" })}
+                        onClick={() =>
+                          track("email_click", { location: "kindness_conversation" })
+                        }
                         className="mt-3 inline-flex items-center gap-2 text-sm text-brass hover:text-navy-deep"
                       >
                         <Mail className="h-4 w-4" /> Or write to us directly
@@ -215,12 +236,18 @@ export function AIConversationPreview() {
   );
 }
 
-function Bubble({ role, children }: { role: "ai" | "user"; children: React.ReactNode }) {
-  if (role === "ai") {
+function Bubble({
+  role,
+  children,
+}: {
+  role: "guide" | "visitor";
+  children: React.ReactNode;
+}) {
+  if (role === "guide") {
     return (
       <div className="flex gap-3">
-        <span className="mt-1 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center border border-brass/50 text-brass">
-          <Sparkle className="h-3.5 w-3.5" />
+        <span className="mt-1 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center border border-brass/50 text-[10px] uppercase tracking-wider text-brass">
+          KB
         </span>
         <div className="text-[15px] leading-relaxed text-charcoal/90 max-w-[92%]">{children}</div>
       </div>

@@ -4,12 +4,17 @@ export type AnalyticsEvent =
   | "lead_form_submit"
   | "whatsapp_click"
   | "email_click"
-  | "ai_chat_start"
-  | "ai_path_selected"
-  | "ai_lead_submitted"
+  | "guided_conversation_start"
+  | "conversation_path_selected"
+  | "guided_reflection_requested"
+  | "conversation_lead_submitted"
   | "contact_cta_click";
 
-const ESSENTIAL: AnalyticsEvent[] = ["lead_form_submit", "ai_lead_submitted"];
+const ESSENTIAL: AnalyticsEvent[] = [
+  "lead_form_submit",
+  "conversation_lead_submitted",
+  "guided_reflection_requested",
+];
 
 // Buffer for events fired before consent is given
 const eventBuffer: { event: AnalyticsEvent; payload: Record<string, unknown> }[] = [];
