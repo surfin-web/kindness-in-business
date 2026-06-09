@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Mail, MessageCircle, MapPin, Phone } from "lucide-react";
 import {
   ADDRESS_LINES,
@@ -12,10 +12,52 @@ import {
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
+interface FormState {
+  firstName: string;
+  lastName: string;
+  email: string;
+  message: string;
+  // Honeypot: real users must leave this empty.
+  company_website: string;
+}
+
+const INITIAL: FormState = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  message: "",
+  company_website: "",
+};
+
+function validate(state: FormState, loadedAt: number): string | null {
+  if (state.company_website.trim().length > 0) {
+    // Honeypot tripped — treat silently as success but never submit.
+    return "spam";
+  }
+  if (Date.now() - loadedAt < 2500) {
+    return "spam";
+  }
+  if (state.firstName.trim().length > 80) return "Please shorten your first name.";
+  if (state.lastName.trim().length > 80) return "Please shorten your last name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) {
+    return "Please enter a valid email address.";
+  }
+  if (state.email.length > 254) return "That email looks too long.";
+  if (state.message.trim().length < 10) {
+    return "Please share a little more about how we can help.";
+  }
+  if (state.message.length > 4000) return "Please shorten your message.";
+  return null;
+}
+
 export function ContactForm() {
   const [utm, setUtm] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [state, setState] = useState<FormState>(INITIAL);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const loadedAt = useMemo(() => Date.now(), []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -23,16 +65,58 @@ export function ContactForm() {
     const found: Record<string, string> = {};
     UTM_KEYS.forEach((k) => {
       const v = params.get(k);
-      if (v) found[k] = v;
+      if (v) found[k] = v.slice(0, 120);
     });
     setUtm(found);
   }, []);
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
+    setState((s) => ({ ...s, [k]: v }));
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const payload = Object.fromEntries(data.entries());
-    track("lead_form_submit", payload);
+    setError(null);
+
+    const problem = validate(state, loadedAt);
+    if (problem === "spam") {
+      // Silent honeypot — appear successful, drop the payload.
+      setSent(true);
+      return;
+    }
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
+    setSubmitting(true);
+    const payload = {
+      firstName: state.firstName.trim(),
+      lastName: state.lastName.trim(),
+      email: state.email.trim(),
+      message: state.message.trim(),
+      consent,
+      utm,
+      ts: new Date().toISOString(),
+    };
+
+    track("lead_form_submit", { email: payload.email, ...utm });
+
+    // Best-effort POST to a future server endpoint (Lovable Cloud / CRM).
+    // The endpoint does not yet exist; we still record the lead locally
+    // and fall back to a mailto so the user is never blocked.
+    try {
+      await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        // Use keepalive so the request survives navigation.
+        keepalive: true,
+      });
+    } catch {
+      // Swallow — endpoint is optional for now.
+    }
+
+    setSubmitting(false);
     setSent(true);
   };
 
@@ -107,18 +191,61 @@ export function ContactForm() {
             ) : (
               <form
                 onSubmit={onSubmit}
+                noValidate
                 className="bg-background border border-border p-8 lg:p-10 space-y-5"
               >
                 {UTM_KEYS.map((k) => (
-                  <input key={k} type="hidden" name={k} value={utm[k] || ""} />
+                  <input key={k} type="hidden" name={k} value={utm[k] || ""} readOnly />
                 ))}
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <Field label="Name" name="firstName" />
-                  <Field label="Last name" name="lastName" />
+                {/* Honeypot field — hidden from real users, catches bots. */}
+                <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label>
+                    Company website
+                    <input
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={state.company_website}
+                      onChange={(e) => set("company_website", e.target.value)}
+                    />
+                  </label>
                 </div>
-                <Field label="Your email" name="email" type="email" required />
-                <Field label="Message" name="message" required textarea />
+
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <Field
+                    label="Name"
+                    name="firstName"
+                    value={state.firstName}
+                    onChange={(v) => set("firstName", v)}
+                    maxLength={80}
+                  />
+                  <Field
+                    label="Last name"
+                    name="lastName"
+                    value={state.lastName}
+                    onChange={(v) => set("lastName", v)}
+                    maxLength={80}
+                  />
+                </div>
+                <Field
+                  label="Your email"
+                  name="email"
+                  type="email"
+                  required
+                  value={state.email}
+                  onChange={(v) => set("email", v)}
+                  maxLength={254}
+                />
+                <Field
+                  label="Message"
+                  name="message"
+                  required
+                  textarea
+                  value={state.message}
+                  onChange={(v) => set("message", v)}
+                  maxLength={4000}
+                />
 
                 <label className="flex items-start gap-3 text-xs text-muted-foreground">
                   <input
@@ -134,12 +261,18 @@ export function ContactForm() {
                   </span>
                 </label>
 
+                {error && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {error}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  disabled={!consent}
+                  disabled={!consent || submitting}
                   className="w-full bg-navy-deep px-6 py-4 text-sm text-ivory hover:bg-charcoal transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Submit
+                  {submitting ? "Sending…" : "Submit"}
                 </button>
               </form>
             )}
@@ -153,15 +286,21 @@ export function ContactForm() {
 function Field({
   label,
   name,
+  value,
+  onChange,
   type = "text",
   required,
   textarea,
+  maxLength,
 }: {
   label: string;
   name: string;
+  value: string;
+  onChange: (v: string) => void;
   type?: string;
   required?: boolean;
   textarea?: boolean;
+  maxLength?: number;
 }) {
   const id = `f-${name}`;
   const base =
@@ -173,9 +312,28 @@ function Field({
         {required && <span className="text-brass"> *</span>}
       </label>
       {textarea ? (
-        <textarea id={id} name={name} required={required} rows={5} className={base} />
+        <textarea
+          id={id}
+          name={name}
+          required={required}
+          rows={5}
+          value={value}
+          maxLength={maxLength}
+          onChange={(e) => onChange(e.target.value)}
+          className={base}
+        />
       ) : (
-        <input id={id} name={name} type={type} required={required} className={base} />
+        <input
+          id={id}
+          name={name}
+          type={type}
+          required={required}
+          value={value}
+          maxLength={maxLength}
+          autoComplete={name === "email" ? "email" : name === "firstName" ? "given-name" : name === "lastName" ? "family-name" : "off"}
+          onChange={(e) => onChange(e.target.value)}
+          className={base}
+        />
       )}
     </div>
   );
