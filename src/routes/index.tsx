@@ -12,49 +12,60 @@ import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
 import { CookieBanner } from "@/components/site/CookieBanner";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Kindness in Business Consulting — Promoting Kindness in Business" },
-      {
-        name: "description",
-        content:
-          "Executive consulting in London promoting kindness as a business capability — culture, communication, individual performance and customer experience.",
-      },
-      { property: "og:title", content: "Kindness in Business Consulting" },
-      {
-        property: "og:description",
-        content: "Promoting Kindness in Business — Building a Culture of Respect and Understanding.",
-      },
-      { property: "og:url", content: "/" },
-      { property: "og:image", content: "/og-image.jpg" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: "/og-image.jpg" },
-    ],
-    links: [{ rel: "canonical", href: "/" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "ProfessionalService",
-          name: "Kindness in Business Consulting",
-          email: "kindness@kindnessinbusiness.co.uk",
-          telephone: "+447454581866",
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: "152 Grosvenor Road, Pimlico",
-            addressLocality: "London",
-            postalCode: "SW1V 3JL",
-            addressCountry: "GB",
-          },
-          areaServed: "Worldwide",
-          description:
-            "Executive consulting in London promoting kindness as a business capability for culture, communication and performance.",
-        }),
-      },
-    ],
-  }),
+  head: (ctx) => {
+    const host = typeof window !== "undefined" ? window.location.origin : "https://kindnessinbusiness.co.uk";
+    
+    return {
+      meta: [
+        { title: "Kindness in Business Consulting — Promoting Kindness in Business" },
+        {
+          name: "description",
+          content:
+            "Executive consulting in London promoting kindness as a business capability — culture, communication, individual performance and customer experience.",
+        },
+        { property: "og:title", content: "Kindness in Business Consulting" },
+        {
+          property: "og:description",
+          content: "Promoting Kindness in Business — Building a Culture of Respect and Understanding.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: `${host}/` },
+        { property: "og:image", content: `${host}/og-image.jpg` },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: "Kindness in Business Consulting" },
+        { name: "twitter:description", content: "Promoting Kindness in Business — Building a Culture of Respect and Understanding." },
+        { name: "twitter:image", content: `${host}/og-image.jpg` },
+      ],
+      links: [{ rel: "canonical", href: `${host}/` }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ProfessionalService",
+            name: "Kindness in Business Consulting",
+            email: "kindness@kindnessinbusiness.co.uk",
+            telephone: "+447454581866",
+            url: "https://kindnessinbusiness.co.uk",
+            logo: "https://kindnessinbusiness.co.uk/og-image.jpg",
+            image: "https://kindnessinbusiness.co.uk/og-image.jpg",
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "152 Grosvenor Road, Pimlico",
+              addressLocality: "London",
+              postalCode: "SW1V 3JL",
+              addressCountry: "GB",
+            },
+            areaServed: "Worldwide",
+            description:
+              "Executive consulting in London promoting kindness as a business capability for culture, communication and performance.",
+          }),
+        },
+      ],
+    };
+  },
   component: Index,
 });
 

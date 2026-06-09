@@ -1,4 +1,4 @@
-import { hasMarketingConsent } from "./consent";
+import { hasMarketingConsent, onConsentChange } from "./consent";
 
 export type AnalyticsEvent =
   | "lead_form_submit"
@@ -11,6 +11,21 @@ export type AnalyticsEvent =
 
 const ESSENTIAL: AnalyticsEvent[] = ["lead_form_submit", "ai_lead_submitted"];
 
+// Buffer for events fired before consent is given
+const eventBuffer: { event: AnalyticsEvent; payload: Record<string, unknown> }[] = [];
+
+if (typeof window !== "undefined") {
+  // Listen for consent changes to flush the buffer
+  onConsentChange((consent) => {
+    if (consent === "accepted") {
+      while (eventBuffer.length > 0) {
+        const item = eventBuffer.shift();
+        if (item) track(item.event, item.payload);
+      }
+    }
+  });
+}
+
 export function track(event: AnalyticsEvent, payload: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
 
@@ -19,14 +34,17 @@ export function track(event: AnalyticsEvent, payload: Record<string, unknown> = 
   if (!ESSENTIAL.includes(event) && !hasMarketingConsent()) {
     if (import.meta.env.DEV) {
       // eslint-disable-next-line no-console
-      console.debug("[analytics blocked — no consent]", event, payload);
+      console.debug("[analytics buffered — no consent]", event, payload);
     }
+    // Buffer the event instead of dropping it, so it can be flushed if they accept later in the same session
+    eventBuffer.push({ event, payload });
     return;
   }
 
   const w = window as unknown as { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event, ...payload, ts: Date.now() });
+  
   if (import.meta.env.DEV) {
     // eslint-disable-next-line no-console
     console.debug("[analytics]", event, payload);

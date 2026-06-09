@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type {} from "@tanstack/react-start";
 
-// TODO: replace with the production URL once a project name or custom domain is set.
-const BASE_URL = "";
+// We use relative URLs to support both preview and production domains automatically
+const BASE_URL = typeof window !== "undefined" ? window.location.origin : "";
 
 interface SitemapEntry {
   path: string;
@@ -13,7 +12,12 @@ interface SitemapEntry {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async (req) => {
+        // Dynamically get the host from the request headers
+        const host = req.headers.get("host") || "kindnessinbusiness.co.uk";
+        const protocol = host.includes("localhost") ? "http" : "https";
+        const origin = `${protocol}://${host}`;
+
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
         ];
@@ -21,7 +25,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const urls = entries.map((e) =>
           [
             `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
+            `    <loc>${origin}${e.path}</loc>`,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,
