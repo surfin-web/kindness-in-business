@@ -5,7 +5,7 @@ import { ExecutiveTension } from "@/components/site/ExecutiveTension";
 import { Pillars } from "@/components/site/Pillars";
 import { AboutSection } from "@/components/site/AboutSection";
 import { Principles } from "@/components/site/Principles";
-import { AIConversationPreview } from "@/components/site/AIConversationPreview";
+import { KindnessConversation } from "@/components/site/KindnessConversation";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Footer } from "@/components/site/Footer";
 import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
