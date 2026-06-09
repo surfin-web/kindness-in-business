@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -38,7 +38,8 @@ describe("The Kindness Conversation", () => {
     for (const path of paths) {
       await user.click(screen.getByRole("button", { name: path }));
       expect(track).toHaveBeenCalledWith("conversation_path_selected", { path });
-      expect(screen.getByText(new RegExp(path.toLowerCase(), "i"))).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: path })).toHaveClass("bg-navy-deep");
+      expect(screen.getByText(/Would you like to receive a structured reflection/i)).toBeInTheDocument();
     }
 
     expect(track).toHaveBeenCalledWith("guided_conversation_start");
@@ -53,7 +54,7 @@ describe("The Kindness Conversation", () => {
 
     const whatsApp = screen.getByRole("link", { name: /WhatsApp/i });
     expect(whatsApp).toHaveAttribute("href", "https://wa.me/447454581866");
-    await user.click(whatsApp);
+    fireEvent.click(whatsApp);
     expect(track).toHaveBeenCalledWith("whatsapp_click", { location: "kindness_conversation" });
 
     await user.type(screen.getByLabelText("Your professional email"), "leader@example.com");
@@ -69,7 +70,7 @@ describe("The Kindness Conversation", () => {
 
     const emailLink = screen.getByRole("link", { name: /write to us directly/i });
     expect(emailLink).toHaveAttribute("href", "mailto:kindness@kindnessinbusiness.co.uk");
-    await user.click(emailLink);
+    fireEvent.click(emailLink);
     expect(track).toHaveBeenCalledWith("email_click", { location: "kindness_conversation" });
   });
 });
