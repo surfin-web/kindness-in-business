@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { Mail, MessageCircle, MapPin, Phone } from "lucide-react";
 import {
   ADDRESS_LINES,
@@ -64,8 +64,8 @@ export function ContactForm() {
     setUtm(getValidatedUtmParams());
   }, []);
 
-  const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
-    setState((s) => ({ ...s, [k]: v }));
+  const set = useCallback(<K extends keyof FormState>(k: K, v: FormState[K]) =>
+    setState((s) => ({ ...s, [k]: v })), []);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -346,4 +346,4 @@ function Field({
       )}
     </div>
   );
-}
+});

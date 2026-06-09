@@ -11,16 +11,16 @@ const PRINCIPLES = [
     title: "Individual Performance",
     body: "Empower individuals to reach their full potential and achieve high performance through personalized development strategies.",
   },
-];
+] as const;
 
 export function Principles() {
   return (
-    <section id="principles" className="py-24 lg:py-32">
+    <section id="principles" className="py-24 lg:py-32" aria-labelledby="principles-title">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <div className="max-w-2xl">
             <span className="eyebrow">Our principles</span>
-            <h2 className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl">
+            <h2 id="principles-title" className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl">
               The disciplines that shape our work.
             </h2>
           </div>

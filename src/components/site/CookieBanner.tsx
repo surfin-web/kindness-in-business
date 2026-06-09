@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { getConsent, setConsent } from "@/lib/consent";
 
 export function CookieBanner() {
@@ -15,10 +15,10 @@ export function CookieBanner() {
 
   if (!visible) return null;
 
-  const choose = (v: "accepted" | "rejected") => {
+  const choose = useCallback((v: "accepted" | "rejected") => {
     setConsent(v);
     setVisible(false);
-  };
+  }, []);
 
   return (
     <div
