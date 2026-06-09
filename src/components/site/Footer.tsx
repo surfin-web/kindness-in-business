@@ -28,7 +28,7 @@ export function Footer() {
                 ["#about", "About"],
                 ["#pillars", "Pillars"],
                 ["#principles", "Principles"],
-                ["#ai", "AI Conversation"],
+                ["#conversation", "The Kindness Conversation"],
                 ["#contact", "Contact"],
               ].map(([h, l]) => (
                 <li key={h}>
