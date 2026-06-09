@@ -7,9 +7,9 @@ import {
   PHONE_DISPLAY,
   PHONE_HREF,
   WHATSAPP_URL,
+  getValidatedUtmParams,
   track,
 } from "@/lib/analytics";
-
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
 interface FormState {
@@ -61,13 +61,7 @@ export function ContactForm() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const found: Record<string, string> = {};
-    UTM_KEYS.forEach((k) => {
-      const v = params.get(k);
-      if (v) found[k] = v.slice(0, 120);
-    });
-    setUtm(found);
+    setUtm(getValidatedUtmParams());
   }, []);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>

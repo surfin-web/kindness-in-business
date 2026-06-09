@@ -3,70 +3,47 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Home, Map } from "lucide-react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { ErrorState } from "@/components/ErrorState";
+import { PendingState } from "@/components/PendingState";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
+      <div className="mb-6 text-9xl font-serif text-navy/10 leading-none select-none">404</div>
+      <div className="relative -mt-16 mb-8">
+        <h1 className="text-4xl font-serif text-navy mb-4 italic">Page Not Found</h1>
+        <p className="max-w-md text-muted-foreground">
+          The path you are seeking does not exist. It may have moved or been retired.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
       </div>
-    </div>
-  );
-}
-
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
-  const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
+      
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Link
+          to="/"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-navy px-6 py-3 text-sm font-medium text-white transition-all hover:bg-navy-deep active:scale-95"
+        >
+          <Home className="h-4 w-4" />
+          Go Home
+        </Link>
+        <Link
+          to="/sitemap.xml"
+          className="inline-flex items-center justify-center gap-2 rounded-md border border-navy/20 bg-transparent px-6 py-3 text-sm font-medium text-navy transition-all hover:bg-navy/5 active:scale-95"
+        >
+          <Map className="h-4 w-4" />
+          View Sitemap
+        </Link>
+      </div>
+      
+      <div className="mt-16">
+        <span className="brass-rule mb-4"></span>
+        <p className="text-xs eyebrow italic">Kindness in Business Consulting</p>
       </div>
     </div>
   );
@@ -93,14 +70,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap",
       },
     ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
+  errorComponent: ErrorState,
+  pendingComponent: PendingState,
 });
 
 function RootShell({ children }: { children: ReactNode }) {
@@ -122,7 +100,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );

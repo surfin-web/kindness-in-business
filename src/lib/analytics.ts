@@ -15,6 +15,8 @@ const ESSENTIAL: AnalyticsEvent[] = [
   "conversation_lead_submitted",
   "guided_reflection_requested",
 ];
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+const CTA_LOCATIONS = new Set(["hero", "header", "sticky"]);
 
 // Buffer for events fired before consent is given
 const eventBuffer: { event: AnalyticsEvent; payload: Record<string, unknown> }[] = [];
@@ -54,6 +56,26 @@ export function track(event: AnalyticsEvent, payload: Record<string, unknown> = 
     // eslint-disable-next-line no-console
     console.debug("[analytics]", event, payload);
   }
+}
+
+export function getValidatedUtmParams(search = typeof window !== "undefined" ? window.location.search : "") {
+  const params = new URLSearchParams(search);
+  const utm: Record<string, string> = {};
+
+  UTM_KEYS.forEach((key) => {
+    const value = params.get(key);
+    if (value && /^[a-zA-Z0-9 _./:+-]{1,120}$/.test(value)) {
+      utm[key] = value;
+    }
+  });
+
+  return utm;
+}
+
+export function trackContactCtaClick(location: string) {
+  if (!CTA_LOCATIONS.has(location) || !hasMarketingConsent()) return false;
+  track("contact_cta_click", { location, ...getValidatedUtmParams() });
+  return true;
 }
 
 export const WHATSAPP_URL = "https://wa.me/447454581866";

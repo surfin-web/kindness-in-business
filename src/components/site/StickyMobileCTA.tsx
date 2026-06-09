@@ -1,5 +1,5 @@
 import { MessageCircle, Mail } from "lucide-react";
-import { WHATSAPP_URL, track } from "@/lib/analytics";
+import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
 
 export function StickyMobileCTA() {
   return (
@@ -16,7 +16,7 @@ export function StickyMobileCTA() {
         </a>
         <a
           href="#contact"
-          onClick={() => track("contact_cta_click", { location: "sticky" })}
+          onClick={() => trackContactCtaClick("sticky")}
           className="flex items-center justify-center gap-2 bg-navy-deep py-3.5 text-sm text-ivory"
         >
           <Mail className="h-4 w-4" /> Contact

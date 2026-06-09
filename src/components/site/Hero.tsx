@@ -1,6 +1,6 @@
 import hero from "@/assets/hero-boardroom.jpg";
 import { MessageCircle } from "lucide-react";
-import { WHATSAPP_URL, track } from "@/lib/analytics";
+import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
 
 export function Hero() {
   return (
@@ -26,7 +26,7 @@ export function Hero() {
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <a
               href="#contact"
-              onClick={() => track("contact_cta_click", { location: "hero" })}
+              onClick={() => trackContactCtaClick("hero")}
               className="inline-flex items-center bg-navy-deep px-7 py-3.5 text-sm tracking-wide text-ivory hover:bg-charcoal transition-colors"
             >
               Request a confidential conversation
