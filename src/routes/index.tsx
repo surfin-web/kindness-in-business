@@ -11,10 +11,10 @@ import { Footer } from "@/components/site/Footer";
 import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
 import { CookieBanner } from "@/components/site/CookieBanner";
 
-  beforeLoad: () => {
-    console.log(`[route] accessing homepage at ${new Date().toISOString()}`);
-  },
 export const Route = createFileRoute("/")({
+  beforeLoad: () => {
+    console.log(`[route:/] accessing homepage at ${new Date().toISOString()}`);
+  },
   head: () => {
     // Dynamic host detection for canonicals and OG images
     const host = typeof window !== "undefined" ? window.location.origin : "https://kindnessinbusiness.co.uk";
