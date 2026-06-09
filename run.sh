@@ -14,8 +14,21 @@ docker build -t "${IMAGE}" .
 
 echo "==> (Re)creating container ${NAME}"
 docker rm -f "${NAME}" >/dev/null 2>&1 || true
+
+# Runtime secrets (SMTP, etc.) live OUTSIDE the synced app dir and outside git,
+# so they survive deploys. Loaded into the container only if present.
+ENV_FILE="/opt/kindness-secrets/app.env"
+ENV_ARGS=()
+if [ -f "${ENV_FILE}" ]; then
+  ENV_ARGS+=(--env-file "${ENV_FILE}")
+  echo "==> Using env file ${ENV_FILE}"
+else
+  echo "==> WARNING: ${ENV_FILE} not found — contact form email will be disabled"
+fi
+
 docker run -d --name "${NAME}" --restart unless-stopped --network coolify \
   -e NODE_ENV=production -e PORT=3000 \
+  "${ENV_ARGS[@]}" \
   -l "traefik.enable=true" \
   -l "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https" \
   -l "traefik.http.middlewares.gzip.compress=true" \
