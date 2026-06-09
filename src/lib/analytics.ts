@@ -21,14 +21,46 @@ const CTA_LOCATIONS = new Set(["hero", "header", "sticky"]);
 // Buffer for events fired before consent is given
 const eventBuffer: { event: AnalyticsEvent; payload: Record<string, unknown> }[] = [];
 
+// Reentrancy guard: while we're flushing, any track() calls go straight through
+// (post-consent flow) instead of feeding back into the buffer mid-drain.
+let isFlushing = false;
+
+// Staging-only debug telemetry. Detect staging via the hostname so production
+// stays silent. Lovable preview/staging URLs end with `.lovable.app`.
+function isStaging() {
+  if (import.meta.env.DEV) return true;
+  if (typeof window === "undefined") return false;
+  return /\.lovable\.app$/.test(window.location.hostname);
+}
+
+function debugBuffer(stage: string, detail: Record<string, unknown> = {}) {
+  if (!isStaging()) return;
+  // eslint-disable-next-line no-console
+  console.debug("[analytics:buffer]", stage, {
+    size: eventBuffer.length,
+    isFlushing,
+    ...detail,
+  });
+}
+
 if (typeof window !== "undefined") {
   // Listen for consent changes to flush the buffer
   onConsentChange((consent) => {
-    if (consent === "accepted") {
-      // Create a shallow copy to safely drain the buffer without infinite loops
-      const events = [...eventBuffer];
-      eventBuffer.length = 0;
+    if (consent !== "accepted") return;
+    if (isFlushing) {
+      debugBuffer("flush:skipped-reentry");
+      return;
+    }
+    isFlushing = true;
+    debugBuffer("flush:start");
+    try {
+      // Snapshot then clear — guarantees the drain is bounded even if a
+      // handler synchronously re-enters track().
+      const events = eventBuffer.splice(0, eventBuffer.length);
       events.forEach((item) => track(item.event, item.payload));
+      debugBuffer("flush:done", { drained: events.length });
+    } finally {
+      isFlushing = false;
     }
   });
 }
