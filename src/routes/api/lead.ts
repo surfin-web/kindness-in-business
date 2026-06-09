@@ -45,6 +45,7 @@ async function sendLeadEmail(payload: LeadPayload, requestId: string): Promise<b
     ? utmEntries.map(([k, v]) => `${k}: ${v}`).join("\n")
     : "(none)";
 
+  // 1) Notify the business inbox of the new enquiry.
   await transporter.sendMail({
     from: `"Kindness in Business" <${user}>`,
     to,
@@ -64,6 +65,51 @@ async function sendLeadEmail(payload: LeadPayload, requestId: string): Promise<b
       `Request ID: ${requestId}`,
     ].join("\n"),
   });
+
+  // 2) Auto-reply / confirmation to the person who wrote in. A failure here is
+  //    non-fatal: the enquiry has already reached the inbox.
+  try {
+    const firstName = payload.firstName?.trim() || "there";
+    const replyText = [
+      `Dear ${firstName},`,
+      "",
+      "Thank you for reaching out to Kindness in Business Consulting. Your message has arrived with us and a member of our team will respond personally, usually within one business day.",
+      "",
+      "For your reference, this is what you sent:",
+      `“${payload.message}”`,
+      "",
+      "If your enquiry is time-sensitive, you are welcome to reach us on WhatsApp at +44 7454 581866.",
+      "",
+      "With warm regards,",
+      "Kindness in Business Consulting",
+      "London · kindness@kindnessinbusiness.co.uk",
+    ].join("\n");
+
+    const esc = (s: string) =>
+      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const replyHtml = `
+<div style="font-family:Georgia,'Times New Roman',serif;color:#1a2238;line-height:1.6;max-width:560px;margin:0 auto;padding:8px 4px">
+  <p style="font-size:18px;margin:0 0 16px">Dear ${esc(firstName)},</p>
+  <p style="margin:0 0 16px">Thank you for reaching out to <strong>Kindness in Business Consulting</strong>. Your message has arrived with us and a member of our team will respond personally, usually within one business day.</p>
+  <p style="margin:0 0 8px;color:#6b7280;font-size:13px;letter-spacing:.04em;text-transform:uppercase">For your reference</p>
+  <blockquote style="margin:0 0 16px;padding:12px 16px;border-left:3px solid #b08d57;background:#faf8f4;color:#374151;font-style:italic">${esc(payload.message)}</blockquote>
+  <p style="margin:0 0 16px">If your enquiry is time-sensitive, you are welcome to reach us on <a href="https://wa.me/447454581866" style="color:#1a2238">WhatsApp</a> at +44 7454 581866.</p>
+  <p style="margin:24px 0 0">With warm regards,<br/><strong>Kindness in Business Consulting</strong><br/>
+  <span style="color:#6b7280;font-size:13px">London · <a href="mailto:kindness@kindnessinbusiness.co.uk" style="color:#1a2238">kindness@kindnessinbusiness.co.uk</a></span></p>
+</div>`.trim();
+
+    await transporter.sendMail({
+      from: `"Kindness in Business Consulting" <${user}>`,
+      to: payload.email,
+      replyTo: user,
+      subject: "Thank you for reaching out to Kindness in Business",
+      text: replyText,
+      html: replyHtml,
+    });
+    console.log(`[api/lead] [${requestId}] auto-reply sent to ${payload.email}`);
+  } catch (replyError) {
+    console.error(`[api/lead] [${requestId}] auto-reply failed`, replyError);
+  }
 
   return true;
 }
