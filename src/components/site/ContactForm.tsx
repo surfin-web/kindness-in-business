@@ -292,7 +292,7 @@ export function ContactForm() {
   );
 }
 
-function Field({
+const Field = React.memo(function Field({
   label,
   name,
   value,
