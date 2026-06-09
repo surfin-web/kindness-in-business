@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Menu, X, MessageCircle } from "lucide-react";
 import { WordMark } from "./WordMark";
-import { WHATSAPP_URL, track } from "@/lib/analytics";
+import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
 
 const NAV = [
   { href: "#about", label: "About" },
@@ -56,7 +56,7 @@ export function Header() {
           </a>
           <a
             href="#contact"
-            onClick={() => track("contact_cta_click", { location: "header" })}
+            onClick={() => trackContactCtaClick("header")}
             className="inline-flex items-center bg-navy-deep px-5 py-2.5 text-sm text-ivory hover:bg-charcoal transition-colors"
           >
             Request a conversation
