@@ -10,6 +10,12 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Footer } from "@/components/site/Footer";
 import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
 import { CookieBanner } from "@/components/site/CookieBanner";
+import { ErrorState } from "@/components/ErrorState";
+
+function HomepageError({ error, reset }: { error: Error; reset: () => void }) {
+  console.error("[route:/] homepage route error", error);
+  return <ErrorState error={error} reset={reset} />;
+}
 
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
@@ -76,6 +82,7 @@ export const Route = createFileRoute("/")({
     };
   },
   component: Index,
+  errorComponent: HomepageError,
 });
 
 function Index() {
