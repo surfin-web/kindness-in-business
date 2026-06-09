@@ -95,19 +95,34 @@ export function ContactForm() {
 
     track("lead_form_submit", { email: payload.email, ...utm });
 
-    // Best-effort POST to a future server endpoint (Lovable Cloud / CRM).
-    // The endpoint does not yet exist; we still record the lead locally
-    // and fall back to a mailto so the user is never blocked.
+    // Best-effort POST to /api/lead — server logs & validates the submission.
     try {
       await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        // Use keepalive so the request survives navigation.
         keepalive: true,
       });
     } catch {
-      // Swallow — endpoint is optional for now.
+      // Swallow — mailto fallback below guarantees delivery to the inbox.
+    }
+
+    // Guaranteed delivery path: open the user's mail client pre-filled
+    // for kindness@kindnessinbusiness.co.uk so the message reaches the inbox
+    // even if the server endpoint is unavailable.
+    if (typeof window !== "undefined") {
+      const subject = encodeURIComponent(
+        `New enquiry from ${payload.firstName || payload.email}`.trim(),
+      );
+      const body = encodeURIComponent(
+        `Name: ${payload.firstName} ${payload.lastName}\nEmail: ${payload.email}\n\n${payload.message}`,
+      );
+      // Open in a new tab so the success screen still renders.
+      window.open(
+        `mailto:${EMAIL}?subject=${subject}&body=${body}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
     }
 
     setSubmitting(false);

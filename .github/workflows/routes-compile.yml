@@ -1,0 +1,32 @@
+name: Route Module Compile Test
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  routes-compile:
+    name: Verify route modules compile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Compile route modules (esbuild)
+        run: bun run test:routes
+
+      - name: Production build
+        run: bun run build
+
+      - name: Compile route modules (post-build)
+        run: bun run test:routes

@@ -1,10 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { logRouteError } from "@/lib/structured-logging";
 
 interface SitemapEntry {
   path: string;
+  lastmod?: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
 }
+
+// Canonical production origin — sitemap URLs MUST use this regardless of host.
+const CANONICAL_ORIGIN = "https://kindnessinbusiness.co.uk";
 
 export const Route = createFileRoute("/sitemap.xml")({
   beforeLoad: () => {
@@ -12,26 +17,23 @@ export const Route = createFileRoute("/sitemap.xml")({
   },
   server: {
     handlers: {
-      GET: async ({ request }: { request: Request }) => {
+      GET: async () => {
         const startedAt = Date.now();
         const requestId = Math.random().toString(36).substring(7);
-        const timestamp = new Date().toISOString();
-        
-        try {
-          const host =
-            request?.headers?.get("host") || "kindnessinbusiness.co.uk";
-          const origin = `https://${host}`;
+        const lastmod = new Date().toISOString().split("T")[0];
 
-          console.log(`[sitemap.xml] [${requestId}] starting generation for host=${host} at ${timestamp}`);
+        try {
+          console.log(`[sitemap.xml] [${requestId}] generating canonical sitemap`);
 
           const entries: SitemapEntry[] = [
-            { path: "/", changefreq: "weekly", priority: "1.0" },
+            { path: "/", changefreq: "weekly", priority: "1.0", lastmod },
           ];
 
           const urls = entries.map((e) =>
             [
               `  <url>`,
-              `    <loc>${origin}${e.path}</loc>`,
+              `    <loc>${CANONICAL_ORIGIN}${e.path}</loc>`,
+              e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
               e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
               e.priority ? `    <priority>${e.priority}</priority>` : null,
               `  </url>`,
@@ -49,39 +51,34 @@ export const Route = createFileRoute("/sitemap.xml")({
 
           const duration = Date.now() - startedAt;
           console.log(
-            `[sitemap.xml] [${requestId}] successfully generated ${entries.length} entry(ies) in ${duration}ms`,
+            `[sitemap.xml] [${requestId}] generated ${entries.length} entry(ies) in ${duration}ms`,
           );
 
           return new Response(xml, {
+            status: 200,
             headers: {
-              "Content-Type": "application/xml",
+              "Content-Type": "application/xml; charset=utf-8",
               "Cache-Control": "public, max-age=3600",
               "X-Sitemap-Duration": `${duration}ms`,
-              "X-Request-ID": requestId
+              "X-Request-ID": requestId,
             },
           });
         } catch (error) {
-          const errorTimestamp = new Date().toISOString();
-          const err = error as Error;
-          
-          // Consistent logging format for server-side route errors
-          console.error(`[CRITICAL_ERROR] [sitemap.xml] [${requestId}]`, {
-            timestamp: errorTimestamp,
-            message: err.message,
-            name: err.name,
-            stack: err.stack,
-            requestId
+          logRouteError(error, {
+            path: "/sitemap.xml",
+            module: "src/routes/sitemap[.]xml.ts",
+            requestId,
           });
-          
-          const message = err.message || String(error);
+
+          const message = error instanceof Error ? error.message : String(error);
           return new Response(
             `<?xml version="1.0" encoding="UTF-8"?>\n<!-- sitemap generation failed: ${message} -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`,
             {
               status: 500,
               headers: {
-                "Content-Type": "application/xml",
+                "Content-Type": "application/xml; charset=utf-8",
                 "Cache-Control": "no-store",
-                "X-Request-ID": requestId
+                "X-Request-ID": requestId,
               },
             },
           );

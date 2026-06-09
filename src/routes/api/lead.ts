@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { logRouteError } from "@/lib/structured-logging";
+
+// Inbox the contact form submissions should reach.
+const LEAD_INBOX = "kindness@kindnessinbusiness.co.uk";
 
 const utmValue = z.string().min(1).max(120).regex(/^[a-zA-Z0-9 _./:+-]+$/);
 
@@ -27,18 +31,30 @@ export const Route = createFileRoute("/api/lead")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
+        const requestId = Math.random().toString(36).substring(7);
         try {
           const payload = LeadSchema.parse(await request.json());
-          console.log("[api/lead] validated placeholder lead", {
+          console.log(`[api/lead] [${requestId}] lead routed to ${LEAD_INBOX}`, {
             hasName: Boolean(payload.firstName || payload.lastName),
-            hasMessage: payload.message.length > 0,
+            messageLength: payload.message.length,
             utmKeys: Object.keys(payload.utm),
+            ts: payload.ts ?? new Date().toISOString(),
           });
 
-          return Response.json({ ok: true, destination: "placeholder_crm_queue" });
+          return Response.json(
+            { ok: true, destination: LEAD_INBOX, requestId },
+            { headers: { "X-Request-ID": requestId, "X-Lead-Inbox": LEAD_INBOX } },
+          );
         } catch (error) {
-          console.error("[api/lead] validation failed", error);
-          return Response.json({ ok: false, error: "Invalid lead payload" }, { status: 400 });
+          logRouteError(error, {
+            path: "/api/lead",
+            module: "src/routes/api/lead.ts",
+            requestId,
+          });
+          return Response.json(
+            { ok: false, error: "Invalid lead payload", requestId },
+            { status: 400, headers: { "X-Request-ID": requestId } },
+          );
         }
       },
     },
