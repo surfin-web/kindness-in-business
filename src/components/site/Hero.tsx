@@ -1,6 +1,15 @@
-import hero from "@/assets/hero-boardroom.jpg";
+import hero720 from "@/assets/hero-boardroom-720.jpg?url";
+import hero1080 from "@/assets/hero-boardroom-1080.jpg?url";
+import hero1600 from "@/assets/hero-boardroom-1600.jpg?url";
+import hero720w from "@/assets/hero-boardroom-720.webp?url";
+import hero1080w from "@/assets/hero-boardroom-1080.webp?url";
+import hero1600w from "@/assets/hero-boardroom-1600.webp?url";
 import { MessageCircle } from "lucide-react";
 import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
+
+const HERO_WEBP_SRCSET = `${hero720w} 720w, ${hero1080w} 1080w, ${hero1600w} 1600w`;
+const HERO_JPG_SRCSET = `${hero720} 720w, ${hero1080} 1080w, ${hero1600} 1600w`;
+const HERO_SIZES = "(min-width: 1024px) 42vw, 100vw";
 
 export function Hero() {
   return (
@@ -50,16 +59,21 @@ export function Hero() {
 
         <div className="lg:col-span-5 relative fade-up">
           <div className="relative aspect-[4/5] w-full overflow-hidden border border-border">
-            <img
-              src={hero}
-              alt="A quiet modern London boardroom at dusk with a view of classical English architecture"
-              className="h-full w-full object-cover grayscale-[15%]"
-              width={1080}
-              height={1350}
-              fetchPriority="high"
-              loading="eager"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-charcoal/20 to-transparent" aria-hidden />
+            <picture>
+              <source type="image/webp" srcSet={HERO_WEBP_SRCSET} sizes={HERO_SIZES} />
+              <img
+                src={hero1080}
+                srcSet={HERO_JPG_SRCSET}
+                sizes={HERO_SIZES}
+                alt="A quiet modern London boardroom at dusk with a view of classical English architecture"
+                className="h-full w-full object-cover grayscale-[15%]"
+                width={1080}
+                height={1350}
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
           </div>
           <div className="absolute -bottom-6 -left-6 hidden lg:block max-w-[220px] bg-ivory p-5 border border-border">
             <p className="font-serif text-base italic text-navy-deep leading-snug">
@@ -72,3 +86,5 @@ export function Hero() {
     </section>
   );
 }
+
+export { hero720w, hero1080w, hero1600w };

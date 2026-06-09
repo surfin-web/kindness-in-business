@@ -11,6 +11,9 @@ import { Footer } from "@/components/site/Footer";
 import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
 import { CookieBanner } from "@/components/site/CookieBanner";
 import { HomepageError } from "@/components/site/HomepageError";
+import heroPreload720 from "@/assets/hero-boardroom-720.webp?url";
+import heroPreload1080 from "@/assets/hero-boardroom-1080.webp?url";
+import heroPreload1600 from "@/assets/hero-boardroom-1600.webp?url";
 
 
 export const Route = createFileRoute("/")({
@@ -49,7 +52,18 @@ export const Route = createFileRoute("/")({
         { name: "twitter:description", content: "Promoting Kindness in Business — Building a Culture of Respect and Understanding." },
         { name: "twitter:image", content: ogImageUrl },
       ],
-      links: [{ rel: "canonical", href: canonicalUrl }],
+      links: [
+        { rel: "canonical", href: canonicalUrl },
+        {
+          rel: "preload",
+          as: "image",
+          href: heroPreload1080,
+          imageSrcSet: `${heroPreload720} 720w, ${heroPreload1080} 1080w, ${heroPreload1600} 1600w`,
+          imageSizes: "(min-width: 1024px) 42vw, 100vw",
+          type: "image/webp",
+          fetchpriority: "high",
+        },
+      ],
       scripts: [
         {
           type: "application/ld+json",
