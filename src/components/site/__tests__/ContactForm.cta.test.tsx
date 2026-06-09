@@ -12,7 +12,7 @@ import {
 // Accept marketing consent so analytics fire immediately.
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("kib_consent", "accepted");
+  localStorage.setItem("kib_consent_v1", "accepted");
   (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
 });
 
