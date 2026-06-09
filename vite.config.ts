@@ -38,8 +38,7 @@ function devTransformErrorLogger(): Plugin {
         if (!/\.(t|j)sx?($|\?)|\.css($|\?)/.test(url)) return next();
 
         const orig = res.end.bind(res);
-        // @ts-expect-error patch
-        res.end = function patched(...args: unknown[]) {
+        (res as unknown as { end: (...a: unknown[]) => unknown }).end = function patched(...args: unknown[]) {
           if (res.statusCode === 500) {
             log("500 while transforming module", {
               method: req.method,
@@ -49,12 +48,12 @@ function devTransformErrorLogger(): Plugin {
               hint: "See the [vite] Internal server error stack above for the real cause (missing import, syntax error, etc.)",
             });
           }
-          // @ts-expect-error passthrough
-          return orig(...args);
+          return (orig as (...a: unknown[]) => unknown)(...args);
         };
         next();
       });
     },
+
     handleHotUpdate() {
       return undefined;
     },
