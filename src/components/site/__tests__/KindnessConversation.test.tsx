@@ -54,6 +54,7 @@ describe("The Kindness Conversation", () => {
 
     const whatsApp = screen.getByRole("link", { name: /WhatsApp/i });
     expect(whatsApp).toHaveAttribute("href", "https://wa.me/447454581866");
+    whatsApp.addEventListener("click", (event) => event.preventDefault());
     fireEvent.click(whatsApp);
     expect(track).toHaveBeenCalledWith("whatsapp_click", { location: "kindness_conversation" });
 
@@ -70,6 +71,7 @@ describe("The Kindness Conversation", () => {
 
     const emailLink = screen.getByRole("link", { name: /write to us directly/i });
     expect(emailLink).toHaveAttribute("href", "mailto:kindness@kindnessinbusiness.co.uk");
+    emailLink.addEventListener("click", (event) => event.preventDefault());
     fireEvent.click(emailLink);
     expect(track).toHaveBeenCalledWith("email_click", { location: "kindness_conversation" });
   });
