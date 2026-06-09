@@ -9,6 +9,7 @@ import { AIConversationPreview } from "@/components/site/AIConversationPreview";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Footer } from "@/components/site/Footer";
 import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
+import { CookieBanner } from "@/components/site/CookieBanner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,6 +26,10 @@ export const Route = createFileRoute("/")({
         content: "Promoting Kindness in Business — Building a Culture of Respect and Understanding.",
       },
       { property: "og:url", content: "/" },
+      { property: "og:image", content: "/og-image.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: "/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "/" }],
     scripts: [
@@ -66,6 +71,7 @@ function Index() {
       <ContactForm />
       <Footer />
       <StickyMobileCTA />
+      <CookieBanner />
     </main>
   );
 }

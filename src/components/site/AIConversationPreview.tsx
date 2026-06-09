@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Mail, MessageCircle, Sparkle } from "lucide-react";
 import { EMAIL_HREF, WHATSAPP_URL, track } from "@/lib/analytics";
 
@@ -11,11 +11,51 @@ const PATHS = [
 
 type Path = (typeof PATHS)[number];
 
+const REFLECTIONS: Record<Path, { intro: string; points: string[] }> = {
+  "Cultural Sensitivity": {
+    intro:
+      "Let's begin with context, respect and performance. Three structured reflections to start with:",
+    points: [
+      "Map the cultural backgrounds, languages and communication norms present on the team — not as labels, but as working preferences.",
+      "Audit which meeting rituals reward dominant voices and which create room for quieter, equally senior contributions.",
+      "Define one behaviour you will personally model this quarter — for example, naming assumptions before decisions.",
+    ],
+  },
+  "Interpersonal Relationships": {
+    intro:
+      "Strong relationships are built in small, repeated moments. Three reflections to begin:",
+    points: [
+      "Identify the three relationships inside the business that, if strengthened, would unlock the most performance.",
+      "Notice where you tend to bypass discomfort — that is usually where trust is being quietly eroded.",
+      "Schedule one unstructured conversation per week with someone two levels away from your role.",
+    ],
+  },
+  "Individual Performance": {
+    intro:
+      "Performance is a function of clarity, energy and meaning. Three reflections to start:",
+    points: [
+      "Name the single outcome you are accountable for this quarter — and the one decision only you can make.",
+      "Map where your time goes against where your highest contribution lives. Where is the gap?",
+      "Identify one personal practice — rest, reading, reflection — that you protect without negotiation.",
+    ],
+  },
+  "Customer Experience": {
+    intro:
+      "Customer experience is the visible expression of internal culture. Three reflections:",
+    points: [
+      "Walk one full customer journey as a stranger would. Where does the experience lose its dignity?",
+      "Identify the front-line moments where staff are asked to be kind without authority — and remove that gap.",
+      "Define one promise you make to every customer that you would refuse to compromise on under pressure.",
+    ],
+  },
+};
+
 export function AIConversationPreview() {
   const [path, setPath] = useState<Path | null>(null);
   const [started, setStarted] = useState(false);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handlePath = (p: Path) => {
     if (!started) {
@@ -23,13 +63,23 @@ export function AIConversationPreview() {
       setStarted(true);
     }
     setPath(p);
+    setSubmitted(false);
+    setError(null);
     track("ai_path_selected", { path: p });
   };
 
+  const reflection = useMemo(() => (path ? REFLECTIONS[path] : null), [path]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
-    track("ai_lead_submitted", { path, email });
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    setError(null);
+    track("ai_lead_submitted", { path, email: trimmed });
+    // TODO: POST to /api/lead once Lovable Cloud / CRM is connected.
     setSubmitted(true);
   };
 
@@ -69,13 +119,6 @@ export function AIConversationPreview() {
               <Bubble role="ai">
                 What leadership challenge would you like to approach with more clarity?
               </Bubble>
-              <Bubble role="user">
-                I want to improve communication across a multicultural team.
-              </Bubble>
-              <Bubble role="ai">
-                Let's begin with context, respect and performance. Here are three structured
-                reflections to start with…
-              </Bubble>
 
               <div>
                 <p className="text-[11px] uppercase tracking-[0.22em] text-charcoal/55 mb-3">
@@ -98,54 +141,70 @@ export function AIConversationPreview() {
                 </div>
               </div>
 
-              {path && !submitted && (
-                <form
-                  onSubmit={handleSubmit}
-                  className="mt-4 border-t border-border pt-5 fade-up"
-                >
-                  <p className="text-sm text-charcoal/80">
-                    Leave your email to continue this reflection privately, or move to WhatsApp.
-                  </p>
-                  <div className="mt-3 flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="your@email.com"
-                      className="flex-1 border border-border bg-background px-4 py-3 text-sm focus:outline-none focus:border-brass"
-                    />
-                    <button
-                      type="submit"
-                      className="bg-navy-deep px-5 py-3 text-sm text-ivory hover:bg-charcoal transition-colors"
-                    >
-                      Continue
-                    </button>
-                    <a
-                      href={WHATSAPP_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => track("whatsapp_click", { location: "ai_chat" })}
-                      className="inline-flex items-center justify-center gap-2 border border-border px-5 py-3 text-sm hover:border-brass transition-colors"
-                    >
-                      <MessageCircle className="h-4 w-4" /> WhatsApp
-                    </a>
-                  </div>
-                </form>
-              )}
+              {reflection && (
+                <div className="fade-up space-y-4 border-t border-border pt-5">
+                  <Bubble role="user">I'd like to reflect on {path?.toLowerCase()}.</Bubble>
+                  <Bubble role="ai">
+                    <span className="block">{reflection.intro}</span>
+                    <ol className="mt-3 space-y-2 list-decimal pl-5 text-charcoal/85">
+                      {reflection.points.map((pt, i) => (
+                        <li key={i} className="leading-relaxed">{pt}</li>
+                      ))}
+                    </ol>
+                  </Bubble>
 
-              {submitted && (
-                <div className="border-t border-border pt-5 fade-up">
-                  <p className="text-sm text-charcoal/85">
-                    Thank you. We will be in touch with a private invitation when the experience opens.
-                  </p>
-                  <a
-                    href={EMAIL_HREF}
-                    onClick={() => track("email_click", { location: "ai_chat" })}
-                    className="mt-3 inline-flex items-center gap-2 text-sm text-brass hover:text-navy-deep"
-                  >
-                    <Mail className="h-4 w-4" /> Or write to us directly
-                  </a>
+                  {!submitted ? (
+                    <form onSubmit={handleSubmit} className="border-t border-border pt-5">
+                      <p className="text-sm text-charcoal/80">
+                        To continue this reflection privately — including a tailored follow-up
+                        for your context — leave your email or move to WhatsApp.
+                      </p>
+                      <div className="mt-3 flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          aria-label="Your email"
+                          placeholder="your@email.com"
+                          maxLength={254}
+                          className="flex-1 border border-border bg-background px-4 py-3 text-sm focus:outline-none focus:border-brass"
+                        />
+                        <button
+                          type="submit"
+                          className="bg-navy-deep px-5 py-3 text-sm text-ivory hover:bg-charcoal transition-colors"
+                        >
+                          Continue
+                        </button>
+                        <a
+                          href={WHATSAPP_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => track("whatsapp_click", { location: "ai_chat" })}
+                          className="inline-flex items-center justify-center gap-2 border border-border px-5 py-3 text-sm hover:border-brass transition-colors"
+                        >
+                          <MessageCircle className="h-4 w-4" /> WhatsApp
+                        </a>
+                      </div>
+                      {error && (
+                        <p className="mt-2 text-xs text-destructive">{error}</p>
+                      )}
+                    </form>
+                  ) : (
+                    <div className="border-t border-border pt-5 fade-up">
+                      <p className="text-sm text-charcoal/85">
+                        Thank you. We will be in touch with a private invitation when the experience
+                        opens. In the meantime, your reflections above are yours to keep.
+                      </p>
+                      <a
+                        href={EMAIL_HREF}
+                        onClick={() => track("email_click", { location: "ai_chat" })}
+                        className="mt-3 inline-flex items-center gap-2 text-sm text-brass hover:text-navy-deep"
+                      >
+                        <Mail className="h-4 w-4" /> Or write to us directly
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -163,7 +222,7 @@ function Bubble({ role, children }: { role: "ai" | "user"; children: React.React
         <span className="mt-1 inline-flex h-7 w-7 flex-shrink-0 items-center justify-center border border-brass/50 text-brass">
           <Sparkle className="h-3.5 w-3.5" />
         </span>
-        <p className="text-[15px] leading-relaxed text-charcoal/90 max-w-[90%]">{children}</p>
+        <div className="text-[15px] leading-relaxed text-charcoal/90 max-w-[92%]">{children}</div>
       </div>
     );
   }
