@@ -100,6 +100,8 @@
   }
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     background-color: var(--color-background);
@@ -108,11 +110,32 @@
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* Prevent horizontal scroll on small screens */
+    overflow-x: hidden;
   }
   h1, h2, h3, h4, .font-serif {
     font-family: var(--font-serif);
     font-weight: 500;
     letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  /* Touch targets — minimum 44px height for primary interactive elements on touch devices */
+  @media (pointer: coarse) {
+    button, a[href].inline-flex {
+      min-height: 44px;
+    }
+  }
+  img, picture, video {
+    max-width: 100%;
+    height: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
