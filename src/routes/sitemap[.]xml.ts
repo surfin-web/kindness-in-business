@@ -8,19 +8,21 @@ interface SitemapEntry {
 
 export const Route = createFileRoute("/sitemap.xml")({
   beforeLoad: () => {
-    console.log(`[route] accessing sitemap.xml at ${new Date().toISOString()}`);
+    console.log(`[route:sitemap.xml] accessing sitemap.xml at ${new Date().toISOString()}`);
   },
   server: {
     handlers: {
       GET: async ({ request }: { request: Request }) => {
         const startedAt = Date.now();
         const requestId = Math.random().toString(36).substring(7);
+        const timestamp = new Date().toISOString();
+        
         try {
           const host =
             request?.headers?.get("host") || "kindnessinbusiness.co.uk";
           const origin = `https://${host}`;
 
-          console.log(`[sitemap.xml] [${requestId}] starting generation for host=${host}`);
+          console.log(`[sitemap.xml] [${requestId}] starting generation for host=${host} at ${timestamp}`);
 
           const entries: SitemapEntry[] = [
             { path: "/", changefreq: "weekly", priority: "1.0" },
@@ -55,12 +57,23 @@ export const Route = createFileRoute("/sitemap.xml")({
               "Content-Type": "application/xml",
               "Cache-Control": "public, max-age=3600",
               "X-Sitemap-Duration": `${duration}ms`,
+              "X-Request-ID": requestId
             },
           });
         } catch (error) {
-          console.error(`[sitemap.xml] [${requestId}] generation failed`, error);
-          const message =
-            error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+          const errorTimestamp = new Date().toISOString();
+          const err = error as Error;
+          
+          // Consistent logging format for server-side route errors
+          console.error(`[CRITICAL_ERROR] [sitemap.xml] [${requestId}]`, {
+            timestamp: errorTimestamp,
+            message: err.message,
+            name: err.name,
+            stack: err.stack,
+            requestId
+          });
+          
+          const message = err.message || String(error);
           return new Response(
             `<?xml version="1.0" encoding="UTF-8"?>\n<!-- sitemap generation failed: ${message} -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`,
             {
@@ -68,6 +81,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               headers: {
                 "Content-Type": "application/xml",
                 "Cache-Control": "no-store",
+                "X-Request-ID": requestId
               },
             },
           );
