@@ -1,12 +1,12 @@
-import about720 from "@/assets/about-conversation-720.jpg?url";
-import about1080 from "@/assets/about-conversation-1080.jpg?url";
-import about1600 from "@/assets/about-conversation-1600.jpg?url";
-import about720w from "@/assets/about-conversation-720.webp?url";
-import about1080w from "@/assets/about-conversation-1080.webp?url";
-import about1600w from "@/assets/about-conversation-1600.webp?url";
+import claudio720 from "@/assets/claudio-portrait-720.jpg?url";
+import claudio1080 from "@/assets/claudio-portrait-1080.jpg?url";
+import claudio1600 from "@/assets/claudio-portrait-1600.jpg?url";
+import claudio720w from "@/assets/claudio-portrait-720.webp?url";
+import claudio1080w from "@/assets/claudio-portrait-1080.webp?url";
+import claudio1600w from "@/assets/claudio-portrait-1600.webp?url";
 
-const ABOUT_WEBP_SRCSET = `${about720w} 720w, ${about1080w} 1080w, ${about1600w} 1600w`;
-const ABOUT_JPG_SRCSET = `${about720} 720w, ${about1080} 1080w, ${about1600} 1600w`;
+const ABOUT_WEBP_SRCSET = `${claudio720w} 720w, ${claudio1080w} 1080w, ${claudio1600w} 1600w`;
+const ABOUT_JPG_SRCSET = `${claudio720} 720w, ${claudio1080} 1080w, ${claudio1600} 1600w`;
 const ABOUT_SIZES = "(min-width: 1024px) 36vw, 100vw";
 
 export function AboutSection() {
@@ -18,11 +18,11 @@ export function AboutSection() {
             <picture>
               <source type="image/webp" srcSet={ABOUT_WEBP_SRCSET} sizes={ABOUT_SIZES} />
               <img
-                src={about1080}
+                src={claudio1080}
                 srcSet={ABOUT_JPG_SRCSET}
                 sizes={ABOUT_SIZES}
-                alt="Two executives in conversation in a refined London office"
-                className="h-full w-full object-cover"
+                alt="Cláudio Pelizari, founder of Kindness in Business Consulting"
+                className="h-full w-full object-cover grayscale-[15%]"
                 loading="lazy"
                 decoding="async"
                 width={1080}
@@ -45,6 +45,19 @@ export function AboutSection() {
             Our mission is to help organizations promote cultural sensitivity, manage interpersonal
             relationships, improve individual performance and deliver great experiences to the
             customers.
+          </p>
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
+            Led by <strong className="text-charcoal/90">Cláudio Pelizari</strong>, Member of{" "}
+            <a
+              href="https://www.leadershapeglobal.com/claudio-pelizari"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-navy-deep underline decoration-brass decoration-1 underline-offset-2 hover:text-brass"
+            >
+              LeaderShape Global
+            </a>
+            , the practice draws on decades of international experience advising senior executives
+            across banking, technology, energy and consumer sectors.
           </p>
           <div className="mt-10 flex items-center gap-4 text-sm text-charcoal/70">
             <span className="h-px w-10 bg-brass" aria-hidden />
