@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { Mail, MessageCircle, MapPin, Phone } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import {
   ADDRESS_LINES,
   EMAIL,
@@ -265,8 +266,15 @@ export function ContactForm() {
                     className="mt-1 h-4 w-4 accent-[var(--color-navy-deep)]"
                   />
                   <span>
-                    I consent to being contacted in line with the Privacy and Cookie policies. My
-                    details will be handled with discretion.
+                    I consent to being contacted in line with the{" "}
+                    <Link to="/privacy" className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
+                      Privacy
+                    </Link>{" "}
+                    and{" "}
+                    <Link to="/cookies" className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
+                      Cookie
+                    </Link>{" "}
+                    policies. My details will be handled with discretion.
                   </span>
                 </label>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { Link } from "@tanstack/react-router";
 import { getConsent, setConsent } from "@/lib/consent";
 
 export function CookieBanner() {
@@ -36,7 +37,11 @@ export function CookieBanner() {
         <p className="text-sm text-ivory/75 leading-relaxed">
           We use essential cookies to run this site. With your consent, we also use marketing
           cookies to understand which conversations lead to enquiries. You can change this any
-          time.
+          time &mdash; see our{" "}
+          <Link to="/cookies" className="underline decoration-brass underline-offset-2 hover:text-brass">
+            Cookie Policy
+          </Link>
+          .
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <button

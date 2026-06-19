@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { WordMark } from "./WordMark";
 import {
   ADDRESS_LINES,
@@ -63,18 +64,12 @@ export function Footer() {
         <div className="mt-16 pt-6 border-t border-ivory/15 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between text-xs text-ivory/55">
           <p>© {year} Kindness in Business Consulting. All rights reserved.</p>
           <div className="flex gap-6">
-            <a
-              href={`${EMAIL_HREF}?subject=${encodeURIComponent("Privacy policy request")}`}
-              className="hover:text-brass"
-            >
+            <Link to="/privacy" className="hover:text-brass">
               Privacy Policy
-            </a>
-            <a
-              href={`${EMAIL_HREF}?subject=${encodeURIComponent("Cookie policy request")}`}
-              className="hover:text-brass"
-            >
+            </Link>
+            <Link to="/cookies" className="hover:text-brass">
               Cookie Policy
-            </a>
+            </Link>
           </div>
         </div>
       </div>

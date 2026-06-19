@@ -27,6 +27,8 @@ export const Route = createFileRoute("/sitemap.xml")({
 
           const entries: SitemapEntry[] = [
             { path: "/", changefreq: "weekly", priority: "1.0", lastmod },
+            { path: "/privacy", changefreq: "yearly", priority: "0.3", lastmod },
+            { path: "/cookies", changefreq: "yearly", priority: "0.3", lastmod },
           ];
 
           const urls = entries.map((e) =>
