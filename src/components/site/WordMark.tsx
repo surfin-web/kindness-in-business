@@ -1,25 +1,28 @@
-import logoAsset from "@/assets/kb-logo.svg.asset.json";
+import logoDark from "@/assets/kb-logo.png?url";
+import logoLight from "@/assets/kb-logo-light.png?url";
+
+const LOGO_WIDTH = 608;
+const LOGO_HEIGHT = 204;
 
 export function WordMark({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  const src = tone === "light" ? logoLight : logoDark;
+
   return (
     <a
       href="#top"
       className="inline-flex shrink-0 items-center"
       aria-label="Kindness in Business Consulting — Home"
     >
-      {/* Fixed aspect-ratio box prevents layout shift / flicker while the SVG loads */}
       <span
-        className="block h-7 w-[112px] sm:h-8 sm:w-[128px] md:h-9 md:w-[144px] lg:h-10 lg:w-[160px] max-w-[40vw]"
-        style={{ aspectRatio: "4 / 1" }}
+        className="block h-9 w-[108px] sm:h-10 sm:w-[120px] md:h-11 md:w-[132px] lg:h-12 lg:w-[144px] max-w-[44vw]"
+        style={{ aspectRatio: `${LOGO_WIDTH} / ${LOGO_HEIGHT}` }}
       >
         <img
-          src={logoAsset.url}
+          src={src}
           alt="Kindness in Business Consulting"
-          width={160}
-          height={40}
-          className={`h-full w-full object-contain object-left ${
-            tone === "light" ? "brightness-0 invert" : ""
-          }`}
+          width={LOGO_WIDTH}
+          height={LOGO_HEIGHT}
+          className="h-full w-full object-contain object-left"
           loading="eager"
           decoding="async"
         />
