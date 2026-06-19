@@ -10,15 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as PtRouteImport } from './routes/pt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PtPrivacyRouteImport } from './routes/pt/privacy'
+import { Route as PtCookiesRouteImport } from './routes/pt/cookies'
 import { Route as ApiLeadRouteImport } from './routes/api/lead'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PtRoute = PtRouteImport.update({
+  id: '/pt',
+  path: '/pt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -36,6 +44,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PtPrivacyRoute = PtPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtCookiesRoute = PtCookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => PtRoute,
+} as any)
 const ApiLeadRoute = ApiLeadRouteImport.update({
   id: '/api/lead',
   path: '/api/lead',
@@ -51,26 +69,35 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/pt': typeof PtRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
   '/api/lead': typeof ApiLeadRoute
+  '/pt/cookies': typeof PtCookiesRoute
+  '/pt/privacy': typeof PtPrivacyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/pt': typeof PtRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
   '/api/lead': typeof ApiLeadRoute
+  '/pt/cookies': typeof PtCookiesRoute
+  '/pt/privacy': typeof PtPrivacyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/pt': typeof PtRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/health': typeof ApiHealthRoute
   '/api/lead': typeof ApiLeadRoute
+  '/pt/cookies': typeof PtCookiesRoute
+  '/pt/privacy': typeof PtPrivacyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -78,31 +105,41 @@ export interface FileRouteTypes {
     | '/'
     | '/cookies'
     | '/privacy'
+    | '/pt'
     | '/sitemap.xml'
     | '/api/health'
     | '/api/lead'
+    | '/pt/cookies'
+    | '/pt/privacy'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/cookies'
     | '/privacy'
+    | '/pt'
     | '/sitemap.xml'
     | '/api/health'
     | '/api/lead'
+    | '/pt/cookies'
+    | '/pt/privacy'
   id:
     | '__root__'
     | '/'
     | '/cookies'
     | '/privacy'
+    | '/pt'
     | '/sitemap.xml'
     | '/api/health'
     | '/api/lead'
+    | '/pt/cookies'
+    | '/pt/privacy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CookiesRoute: typeof CookiesRoute
   PrivacyRoute: typeof PrivacyRoute
+  PtRoute: typeof PtRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLeadRoute: typeof ApiLeadRoute
@@ -115,6 +152,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pt': {
+      id: '/pt'
+      path: '/pt'
+      fullPath: '/pt'
+      preLoaderRoute: typeof PtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -138,6 +182,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pt/privacy': {
+      id: '/pt/privacy'
+      path: '/privacy'
+      fullPath: '/pt/privacy'
+      preLoaderRoute: typeof PtPrivacyRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/cookies': {
+      id: '/pt/cookies'
+      path: '/cookies'
+      fullPath: '/pt/cookies'
+      preLoaderRoute: typeof PtCookiesRouteImport
+      parentRoute: typeof PtRoute
+    }
     '/api/lead': {
       id: '/api/lead'
       path: '/api/lead'
@@ -155,10 +213,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface PtRouteChildren {
+  PtCookiesRoute: typeof PtCookiesRoute
+  PtPrivacyRoute: typeof PtPrivacyRoute
+}
+
+const PtRouteChildren: PtRouteChildren = {
+  PtCookiesRoute: PtCookiesRoute,
+  PtPrivacyRoute: PtPrivacyRoute,
+}
+
+const PtRouteWithChildren = PtRoute._addFileChildren(PtRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CookiesRoute: CookiesRoute,
   PrivacyRoute: PrivacyRoute,
+  PtRoute: PtRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLeadRoute: ApiLeadRoute,

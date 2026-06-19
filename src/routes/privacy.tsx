@@ -24,7 +24,12 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:url", content: "https://kindnessinbusiness.co.uk/privacy" },
       { property: "og:image", content: "https://kindnessinbusiness.co.uk/og-image.jpg" },
     ],
-    links: [{ rel: "canonical", href: "https://kindnessinbusiness.co.uk/privacy" }],
+    links: [
+      { rel: "canonical", href: "https://kindnessinbusiness.co.uk/privacy" },
+      { rel: "alternate", hrefLang: "en", href: "https://kindnessinbusiness.co.uk/privacy" },
+      { rel: "alternate", hrefLang: "pt-BR", href: "https://kindnessinbusiness.co.uk/pt/privacy" },
+      { rel: "alternate", hrefLang: "x-default", href: "https://kindnessinbusiness.co.uk/privacy" },
+    ],
   }),
   component: PrivacyPage,
 });

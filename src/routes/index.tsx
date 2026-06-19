@@ -1,32 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Header } from "@/components/site/Header";
-import { Hero } from "@/components/site/Hero";
-import { ExecutiveTension } from "@/components/site/ExecutiveTension";
-import { Pillars } from "@/components/site/Pillars";
-import { AboutSection } from "@/components/site/AboutSection";
-import { ExperienceSection } from "@/components/site/ExperienceSection";
-import { Principles } from "@/components/site/Principles";
-import { KindnessConversation } from "@/components/site/KindnessConversation";
-import { ContactForm } from "@/components/site/ContactForm";
-import { Footer } from "@/components/site/Footer";
-import { StickyMobileCTA } from "@/components/site/StickyMobileCTA";
-import { CookieBanner } from "@/components/site/CookieBanner";
+import { HomepageContent } from "@/components/site/HomepageContent";
 import { HomepageError } from "@/components/site/HomepageError";
+import { LocaleProvider } from "@/i18n/context";
 import heroPreload720 from "@/assets/hero-boardroom-720.webp?url";
 import heroPreload1080 from "@/assets/hero-boardroom-1080.webp?url";
 import heroPreload1600 from "@/assets/hero-boardroom-1600.webp?url";
 
+const CANONICAL = "https://kindnessinbusiness.co.uk/";
+const ALT_PT = "https://kindnessinbusiness.co.uk/pt";
+const OG_IMAGE = "https://kindnessinbusiness.co.uk/og-image.jpg";
 
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
-    console.log(`[route:/] accessing homepage at ${new Date().toISOString()}`);
+    console.log(`[route:/] accessing homepage (en) at ${new Date().toISOString()}`);
   },
   head: () => {
-    // Dynamic host detection for canonicals and OG images
-    const host = typeof window !== "undefined" ? window.location.origin : "https://kindnessinbusiness.co.uk";
-    const canonicalUrl = `${host}/`;
-    const ogImageUrl = `${host}/og-image.jpg`;
-
     return {
       meta: [
         { title: "Kindness in Business Consulting — Promoting Kindness in Business" },
@@ -42,19 +30,26 @@ export const Route = createFileRoute("/")({
           content: "Promoting Kindness in Business — Building a Culture of Respect and Understanding.",
         },
         { property: "og:type", content: "website" },
-        { property: "og:url", content: canonicalUrl },
-        { property: "og:image", content: ogImageUrl },
+        { property: "og:url", content: CANONICAL },
+        { property: "og:image", content: OG_IMAGE },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
         { property: "og:site_name", content: "Kindness in Business Consulting" },
+        { property: "og:locale", content: "en_GB" },
+        { property: "og:locale:alternate", content: "pt_BR" },
         // Twitter
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: "Kindness in Business Consulting" },
         { name: "twitter:description", content: "Promoting Kindness in Business — Building a Culture of Respect and Understanding." },
-        { name: "twitter:image", content: ogImageUrl },
+        { name: "twitter:image", content: OG_IMAGE },
       ],
       links: [
-        { rel: "canonical", href: canonicalUrl },
+        { rel: "canonical", href: CANONICAL },
+        // hreflang signals to search engines that EN/PT versions exist and are
+        // equivalent. x-default points at the EN one as the primary.
+        { rel: "alternate", hrefLang: "en", href: CANONICAL },
+        { rel: "alternate", hrefLang: "pt-BR", href: ALT_PT },
+        { rel: "alternate", hrefLang: "x-default", href: CANONICAL },
         {
           rel: "preload",
           as: "image",
@@ -98,21 +93,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <>
-      <Header />
-      <main className="min-h-screen bg-background" id="main-content">
-        <Hero />
-        <ExecutiveTension />
-        <Pillars />
-        <AboutSection />
-        <ExperienceSection />
-        <Principles />
-        <KindnessConversation />
-        <ContactForm />
-      </main>
-      <Footer />
-      <StickyMobileCTA />
-      <CookieBanner />
-    </>
+    <LocaleProvider locale="en">
+      <HomepageContent />
+    </LocaleProvider>
   );
 }

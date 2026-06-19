@@ -1,3 +1,5 @@
+import { useLocale } from "@/i18n/context";
+
 // Curated subset of organizations Cláudio Pelizari has advised across his
 // consulting career, sourced from his LeaderShape Global faculty profile.
 // Kept text-only (no logos) on purpose: cleaner for a consultancy brand,
@@ -17,7 +19,25 @@ const CLIENTS = [
   "Prudential",
 ] as const;
 
+const COPY = {
+  en: {
+    eyebrow: "Trusted by",
+    heading: "Leadership teams across industry.",
+    aria: "A selection of organizations advised",
+    caption:
+      "A selection of organizations Cláudio Pelizari has advised over 25+ years of work on leadership, culture and communication, in Brazil and internationally.",
+  },
+  pt: {
+    eyebrow: "Confiado por",
+    heading: "Times de liderança em diversos setores.",
+    aria: "Uma seleção de organizações assessoradas",
+    caption:
+      "Uma seleção de organizações que Cláudio Pelizari assessorou em mais de 25 anos de trabalho em liderança, cultura e comunicação, no Brasil e no exterior.",
+  },
+} as const;
+
 export function ExperienceSection() {
+  const t = COPY[useLocale()];
   return (
     <section
       id="experience"
@@ -26,18 +46,18 @@ export function ExperienceSection() {
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow">Trusted by</span>
+          <span className="eyebrow">{t.eyebrow}</span>
           <h2
             id="experience-heading"
             className="mt-4 font-serif text-3xl leading-tight text-navy-deep lg:text-4xl"
           >
-            Leadership teams across industry.
+            {t.heading}
           </h2>
           <span className="brass-rule mt-4" aria-hidden />
         </div>
 
         <ul
-          aria-label="A selection of organizations advised"
+          aria-label={t.aria}
           className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-y-6 gap-x-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-8"
         >
           {CLIENTS.map((name) => (
@@ -51,8 +71,7 @@ export function ExperienceSection() {
         </ul>
 
         <p className="mx-auto mt-14 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
-          A selection of organizations Cláudio Pelizari has advised over 25+ years of work on
-          leadership, culture and communication, in Brazil and internationally.
+          {t.caption}
         </p>
       </div>
     </section>

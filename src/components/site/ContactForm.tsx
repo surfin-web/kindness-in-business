@@ -11,7 +11,66 @@ import {
   getValidatedUtmParams,
   track,
 } from "@/lib/analytics";
+import { useLocale, useLocalizedPath } from "@/i18n/context";
+
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+
+const COPY = {
+  en: {
+    eyebrow: "Contact us",
+    headingLine1: "Get in touch with us",
+    headingLine2: "for more information.",
+    emailUs: "Email us",
+    whatsapp: "Continue on WhatsApp",
+    fieldName: "Name",
+    fieldLastName: "Last name",
+    fieldEmail: "Your email",
+    fieldMessage: "Message",
+    honeypotLabel: "Company website",
+    consentBefore: "I consent to being contacted in line with the ",
+    consentPrivacy: "Privacy",
+    consentMid: " and ",
+    consentCookie: "Cookie",
+    consentAfter: " policies. My details will be handled with discretion.",
+    submitIdle: "Submit",
+    submitSending: "Sending…",
+    thankYouTitle: "Thank you.",
+    thankYouBody: "Your message has been received. We will respond personally within one business day.",
+    errorEmail: "Please enter a valid email address.",
+    errorEmailLong: "That email looks too long.",
+    errorMessageShort: "Please share a little more about how we can help.",
+    errorMessageLong: "Please shorten your message.",
+    errorNameLong: "Please shorten your first name.",
+    errorLastNameLong: "Please shorten your last name.",
+  },
+  pt: {
+    eyebrow: "Fale conosco",
+    headingLine1: "Entre em contato conosco",
+    headingLine2: "para mais informações.",
+    emailUs: "Enviar e-mail",
+    whatsapp: "Continuar pelo WhatsApp",
+    fieldName: "Nome",
+    fieldLastName: "Sobrenome",
+    fieldEmail: "Seu e-mail",
+    fieldMessage: "Mensagem",
+    honeypotLabel: "Site da empresa",
+    consentBefore: "Eu concordo em ser contatado de acordo com as políticas de ",
+    consentPrivacy: "Privacidade",
+    consentMid: " e ",
+    consentCookie: "Cookies",
+    consentAfter: ". Meus dados serão tratados com discrição.",
+    submitIdle: "Enviar",
+    submitSending: "Enviando…",
+    thankYouTitle: "Obrigado.",
+    thankYouBody: "Sua mensagem foi recebida. Responderemos pessoalmente em até um dia útil.",
+    errorEmail: "Por favor, digite um e-mail válido.",
+    errorEmailLong: "Esse e-mail parece longo demais.",
+    errorMessageShort: "Por favor, conte um pouco mais sobre como podemos ajudar.",
+    errorMessageLong: "Por favor, encurte sua mensagem.",
+    errorNameLong: "Por favor, encurte seu nome.",
+    errorLastNameLong: "Por favor, encurte seu sobrenome.",
+  },
+} as const;
 
 interface FormState {
   firstName: string;
@@ -30,7 +89,9 @@ const INITIAL: FormState = {
   company_website: "",
 };
 
-function validate(state: FormState, loadedAt: number): string | null {
+type Errors = (typeof COPY)[keyof typeof COPY];
+
+function validate(state: FormState, loadedAt: number, t: Errors): string | null {
   if (state.company_website.trim().length > 0) {
     // Honeypot tripped — treat silently as success but never submit.
     return "spam";
@@ -38,16 +99,16 @@ function validate(state: FormState, loadedAt: number): string | null {
   if (Date.now() - loadedAt < 2500) {
     return "spam";
   }
-  if (state.firstName.trim().length > 80) return "Please shorten your first name.";
-  if (state.lastName.trim().length > 80) return "Please shorten your last name.";
+  if (state.firstName.trim().length > 80) return t.errorNameLong;
+  if (state.lastName.trim().length > 80) return t.errorLastNameLong;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) {
-    return "Please enter a valid email address.";
+    return t.errorEmail;
   }
-  if (state.email.length > 254) return "That email looks too long.";
+  if (state.email.length > 254) return t.errorEmailLong;
   if (state.message.trim().length < 10) {
-    return "Please share a little more about how we can help.";
+    return t.errorMessageShort;
   }
-  if (state.message.length > 4000) return "Please shorten your message.";
+  if (state.message.length > 4000) return t.errorMessageLong;
   return null;
 }
 
@@ -59,6 +120,9 @@ export function ContactForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const loadedAt = useMemo(() => Date.now(), []);
+  const t = COPY[useLocale()];
+  const privacyPath = useLocalizedPath("/privacy");
+  const cookiesPath = useLocalizedPath("/cookies");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -72,7 +136,7 @@ export function ContactForm() {
     e.preventDefault();
     setError(null);
 
-    const problem = validate(state, loadedAt);
+    const problem = validate(state, loadedAt, t);
     if (problem === "spam") {
       // Silent honeypot — appear successful, drop the payload.
       setSent(true);
@@ -135,11 +199,11 @@ export function ContactForm() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-20">
           <div className="lg:col-span-5">
-            <span className="eyebrow">Contact us</span>
+            <span className="eyebrow">{t.eyebrow}</span>
             <h2 className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl">
-              Get in touch with us
+              {t.headingLine1}
               <br />
-              <span className="italic text-charcoal">for more information.</span>
+              <span className="italic text-charcoal">{t.headingLine2}</span>
             </h2>
             <span className="brass-rule mt-6 block" aria-hidden />
 
@@ -176,7 +240,7 @@ export function ContactForm() {
                 onClick={() => track("email_click", { location: "contact_cta" })}
                 className="inline-flex items-center gap-2 bg-navy-deep px-5 py-3 text-sm text-ivory hover:bg-charcoal transition-colors"
               >
-                <Mail className="h-4 w-4" /> Email us
+                <Mail className="h-4 w-4" /> {t.emailUs}
               </a>
               <a
                 href={WHATSAPP_URL}
@@ -185,7 +249,7 @@ export function ContactForm() {
                 onClick={() => track("whatsapp_click", { location: "contact_cta" })}
                 className="inline-flex items-center gap-2 border border-navy-deep/40 px-5 py-3 text-sm text-navy-deep hover:bg-navy-deep hover:text-ivory transition-colors"
               >
-                <MessageCircle className="h-4 w-4" /> Continue on WhatsApp
+                <MessageCircle className="h-4 w-4" /> {t.whatsapp}
               </a>
             </div>
           </div>
@@ -193,10 +257,8 @@ export function ContactForm() {
           <div className="lg:col-span-7">
             {sent ? (
               <div className="bg-background border border-border p-10 fade-up">
-                <h3 className="font-serif text-2xl text-navy-deep">Thank you.</h3>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Your message has been received. We will respond personally within one business day.
-                </p>
+                <h3 className="font-serif text-2xl text-navy-deep">{t.thankYouTitle}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{t.thankYouBody}</p>
               </div>
             ) : (
               <form
@@ -211,7 +273,7 @@ export function ContactForm() {
                 {/* Honeypot field — hidden from real users, catches bots. */}
                 <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
                   <label>
-                    Company website
+                    {t.honeypotLabel}
                     <input
                       type="text"
                       tabIndex={-1}
@@ -224,14 +286,14 @@ export function ContactForm() {
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Field
-                    label="Name"
+                    label={t.fieldName}
                     name="firstName"
                     value={state.firstName}
                     onChange={(v) => set("firstName", v)}
                     maxLength={80}
                   />
                   <Field
-                    label="Last name"
+                    label={t.fieldLastName}
                     name="lastName"
                     value={state.lastName}
                     onChange={(v) => set("lastName", v)}
@@ -239,7 +301,7 @@ export function ContactForm() {
                   />
                 </div>
                 <Field
-                  label="Your email"
+                  label={t.fieldEmail}
                   name="email"
                   type="email"
                   required
@@ -248,7 +310,7 @@ export function ContactForm() {
                   maxLength={254}
                 />
                 <Field
-                  label="Message"
+                  label={t.fieldMessage}
                   name="message"
                   required
                   textarea
@@ -266,15 +328,15 @@ export function ContactForm() {
                     className="mt-1 h-4 w-4 accent-[var(--color-navy-deep)]"
                   />
                   <span>
-                    I consent to being contacted in line with the{" "}
-                    <Link to="/privacy" className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
-                      Privacy
-                    </Link>{" "}
-                    and{" "}
-                    <Link to="/cookies" className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
-                      Cookie
-                    </Link>{" "}
-                    policies. My details will be handled with discretion.
+                    {t.consentBefore}
+                    <Link to={privacyPath as never} className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
+                      {t.consentPrivacy}
+                    </Link>
+                    {t.consentMid}
+                    <Link to={cookiesPath as never} className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
+                      {t.consentCookie}
+                    </Link>
+                    {t.consentAfter}
                   </span>
                 </label>
 
@@ -289,7 +351,7 @@ export function ContactForm() {
                   disabled={!consent || submitting}
                   className="w-full bg-navy-deep px-6 py-4 text-sm text-ivory hover:bg-charcoal transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {submitting ? "Sending…" : "Submit"}
+                  {submitting ? t.submitSending : t.submitIdle}
                 </button>
               </form>
             )}

@@ -8,6 +8,7 @@ import {
   PHONE_DISPLAY,
   PHONE_HREF,
 } from "@/lib/analytics";
+import { useLocale, useLocalizedPath } from "@/i18n/context";
 
 const SOCIAL_LINKS = [
   {
@@ -22,17 +23,72 @@ const SOCIAL_LINKS = [
   },
 ] as const;
 
+const COPY = {
+  en: {
+    tagline:
+      "Kindness as an executive capability for culture, communication and performance.",
+    socialAria: (label: string) => `Cláudio Pelizari on ${label}`,
+    navigate: "Navigate",
+    studio: "Studio",
+    nav: [
+      ["#about", "About"],
+      ["#pillars", "Pillars"],
+      ["#principles", "Principles"],
+      ["#conversation", "The Kindness Conversation"],
+      ["#contact", "Contact"],
+    ] as const,
+    alsoFrom: "Also from Cláudio Pelizari",
+    leadershape: "LeaderShape Global",
+    leadershapeDesc:
+      "Latin America & International Faculty — transpersonal leadership development.",
+    digital: "Certificado Digital Global",
+    digitalDesc:
+      "Brazilian ICP-Brasil digital certificates issued abroad — e-CPF & e-CNPJ.",
+    rights: (year: number) =>
+      `© ${year} Kindness in Business Consulting. All rights reserved.`,
+    privacy: "Privacy Policy",
+    cookies: "Cookie Policy",
+  },
+  pt: {
+    tagline:
+      "Gentileza como capacidade executiva para cultura, comunicação e desempenho.",
+    socialAria: (label: string) => `Cláudio Pelizari no ${label}`,
+    navigate: "Navegue",
+    studio: "Estúdio",
+    nav: [
+      ["#about", "Sobre"],
+      ["#pillars", "Pilares"],
+      ["#principles", "Princípios"],
+      ["#conversation", "The Kindness Conversation"],
+      ["#contact", "Contato"],
+    ] as const,
+    alsoFrom: "Outros projetos do Cláudio Pelizari",
+    leadershape: "LeaderShape Global",
+    leadershapeDesc:
+      "Faculty para América Latina e Internacional — desenvolvimento de liderança transpessoal.",
+    digital: "Certificado Digital Global",
+    digitalDesc:
+      "Certificados digitais ICP-Brasil emitidos no exterior — e-CPF & e-CNPJ.",
+    rights: (year: number) =>
+      `© ${year} Kindness in Business Consulting. Todos os direitos reservados.`,
+    privacy: "Política de Privacidade",
+    cookies: "Política de Cookies",
+  },
+} as const;
+
 export function Footer() {
   const year = new Date().getFullYear();
+  const t = COPY[useLocale()];
+  const privacyPath = useLocalizedPath("/privacy");
+  const cookiesPath = useLocalizedPath("/cookies");
+
   return (
     <footer className="bg-charcoal text-ivory pt-20 pb-10">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <WordMark tone="light" />
-            <p className="mt-6 text-sm text-ivory/65 leading-relaxed max-w-xs">
-              Kindness as an executive capability for culture, communication and performance.
-            </p>
+            <p className="mt-6 text-sm text-ivory/65 leading-relaxed max-w-xs">{t.tagline}</p>
             <span className="brass-rule mt-6 block" aria-hidden />
             <div className="mt-6 flex items-center gap-3">
               {SOCIAL_LINKS.map(({ href, label, Icon }) => (
@@ -41,7 +97,7 @@ export function Footer() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Cláudio Pelizari on ${label}`}
+                  aria-label={t.socialAria(label)}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25 text-ivory/75 hover:border-brass hover:text-brass transition-colors"
                 >
                   <Icon className="h-4 w-4" aria-hidden />
@@ -51,15 +107,9 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <p className="eyebrow text-brass-soft">Navigate</p>
+            <p className="eyebrow text-brass-soft">{t.navigate}</p>
             <ul className="mt-5 space-y-2 text-sm">
-              {[
-                ["#about", "About"],
-                ["#pillars", "Pillars"],
-                ["#principles", "Principles"],
-                ["#conversation", "The Kindness Conversation"],
-                ["#contact", "Contact"],
-              ].map(([h, l]) => (
+              {t.nav.map(([h, l]) => (
                 <li key={h}>
                   <a href={h} className="text-ivory/75 hover:text-brass transition-colors">
                     {l}
@@ -70,7 +120,7 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-5">
-            <p className="eyebrow text-brass-soft">Studio</p>
+            <p className="eyebrow text-brass-soft">{t.studio}</p>
             <ul className="mt-5 space-y-2 text-sm text-ivory/75">
               <li>
                 <a href={EMAIL_HREF} className="hover:text-brass">{EMAIL}</a>
@@ -90,7 +140,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-ivory/15">
-          <p className="eyebrow text-brass-soft">Also from Cláudio Pelizari</p>
+          <p className="eyebrow text-brass-soft">{t.alsoFrom}</p>
           <ul className="mt-4 grid gap-3 text-sm text-ivory/75 sm:grid-cols-2">
             <li>
               <a
@@ -100,12 +150,9 @@ export function Footer() {
                 className="group inline-flex flex-col"
               >
                 <span className="text-ivory/90 group-hover:text-brass transition-colors">
-                  LeaderShape Global
+                  {t.leadershape}
                 </span>
-                <span className="text-xs text-ivory/55">
-                  Latin America &amp; International Faculty &mdash; transpersonal leadership
-                  development.
-                </span>
+                <span className="text-xs text-ivory/55">{t.leadershapeDesc}</span>
               </a>
             </li>
             <li>
@@ -116,25 +163,22 @@ export function Footer() {
                 className="group inline-flex flex-col"
               >
                 <span className="text-ivory/90 group-hover:text-brass transition-colors">
-                  Certificado Digital Global
+                  {t.digital}
                 </span>
-                <span className="text-xs text-ivory/55">
-                  Brazilian ICP-Brasil digital certificates issued abroad &mdash; e-CPF &amp;
-                  e-CNPJ.
-                </span>
+                <span className="text-xs text-ivory/55">{t.digitalDesc}</span>
               </a>
             </li>
           </ul>
         </div>
 
         <div className="mt-10 pt-6 border-t border-ivory/15 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between text-xs text-ivory/55">
-          <p>© {year} Kindness in Business Consulting. All rights reserved.</p>
+          <p>{t.rights(year)}</p>
           <div className="flex gap-6">
-            <Link to="/privacy" className="hover:text-brass">
-              Privacy Policy
+            <Link to={privacyPath as never} className="hover:text-brass">
+              {t.privacy}
             </Link>
-            <Link to="/cookies" className="hover:text-brass">
-              Cookie Policy
+            <Link to={cookiesPath as never} className="hover:text-brass">
+              {t.cookies}
             </Link>
           </div>
         </div>

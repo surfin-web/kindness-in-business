@@ -23,7 +23,12 @@ export const Route = createFileRoute("/cookies")({
       { property: "og:url", content: "https://kindnessinbusiness.co.uk/cookies" },
       { property: "og:image", content: "https://kindnessinbusiness.co.uk/og-image.jpg" },
     ],
-    links: [{ rel: "canonical", href: "https://kindnessinbusiness.co.uk/cookies" }],
+    links: [
+      { rel: "canonical", href: "https://kindnessinbusiness.co.uk/cookies" },
+      { rel: "alternate", hrefLang: "en", href: "https://kindnessinbusiness.co.uk/cookies" },
+      { rel: "alternate", hrefLang: "pt-BR", href: "https://kindnessinbusiness.co.uk/pt/cookies" },
+      { rel: "alternate", hrefLang: "x-default", href: "https://kindnessinbusiness.co.uk/cookies" },
+    ],
   }),
   component: CookiePage,
 });

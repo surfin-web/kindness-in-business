@@ -5,12 +5,19 @@ const ROOT = process.cwd();
 const COPY_ROOTS = ["src/components/site", "src/routes"];
 const EXTENSIONS = new Set([".ts", ".tsx"]);
 const SKIP_PARTS = new Set(["api", "__tests__"]);
+// Word boundaries: use Unicode-aware lookarounds so accented letters such as
+// "ã" in "botão" (PT-BR for "button") count as word characters and don't
+// trigger the standalone "bot" rule.
+const NON_WORD = String.raw`(?:^|[^\p{L}\p{N}_])`;
+const NON_WORD_END = String.raw`(?:[^\p{L}\p{N}_]|$)`;
+const wb = (term) => new RegExp(`${NON_WORD}${term}${NON_WORD_END}`, "iu");
+
 const FORBIDDEN_COPY = [
-  ["AI", /\bAI\b/i],
-  ["Artificial Intelligence", /\bArtificial\s+Intelligence\b/i],
-  ["chatbot", /\bchatbot\b/i],
-  ["bot", /\bbot\b/i],
-  ["automated guidance", /\bautomated\s+guidance\b/i],
+  ["AI", wb("AI")],
+  ["Artificial Intelligence", wb(String.raw`Artificial\s+Intelligence`)],
+  ["chatbot", wb("chatbot")],
+  ["bot", wb("bot")],
+  ["automated guidance", wb(String.raw`automated\s+guidance`)],
 ];
 
 function extensionOf(filePath) {
