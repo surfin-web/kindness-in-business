@@ -66,8 +66,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#1a2238" },
       { name: "twitter:title", content: "Kindness in Business Consulting — Executive Culture, Communication & Performance" },
       { name: "twitter:description", content: "Executive guidance for culture, communication and performance in international business. Based in London. Kindness as a business capability." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1aab7700-78d0-4e2c-9bdc-9fe690777595/id-preview-488c965d--c34d640a-68bd-440b-aaf4-fc3c4ece9583.lovable.app-1781012665361.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1aab7700-78d0-4e2c-9bdc-9fe690777595/id-preview-488c965d--c34d640a-68bd-440b-aaf4-fc3c4ece9583.lovable.app-1781012665361.png" },
+      { property: "og:image", content: "https://kindnessinbusiness.co.uk/og-image.jpg" },
+      { name: "twitter:image", content: "https://kindnessinbusiness.co.uk/og-image.jpg" },
     ],
     links: [
       { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },

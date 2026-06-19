@@ -74,7 +74,7 @@ export const Route = createFileRoute("/")({
             email: "kindness@kindnessinbusiness.co.uk",
             telephone: "+447454581866",
             url: "https://kindnessinbusiness.co.uk",
-            logo: "https://kindnessinbusiness.co.uk/og-image.jpg",
+            logo: "https://kindnessinbusiness.co.uk/kb-logo.png",
             image: "https://kindnessinbusiness.co.uk/og-image.jpg",
             address: {
               "@type": "PostalAddress",
