@@ -1,9 +1,9 @@
-import hero720 from "@/assets/hero-boardroom-720.jpg?url";
-import hero1080 from "@/assets/hero-boardroom-1080.jpg?url";
-import hero1600 from "@/assets/hero-boardroom-1600.jpg?url";
-import hero720w from "@/assets/hero-boardroom-720.webp?url";
-import hero1080w from "@/assets/hero-boardroom-1080.webp?url";
-import hero1600w from "@/assets/hero-boardroom-1600.webp?url";
+import hero720 from "@/assets/hero-conversation-720.jpg?url";
+import hero1080 from "@/assets/hero-conversation-1080.jpg?url";
+import hero1600 from "@/assets/hero-conversation-1600.jpg?url";
+import hero720w from "@/assets/hero-conversation-720.webp?url";
+import hero1080w from "@/assets/hero-conversation-1080.webp?url";
+import hero1600w from "@/assets/hero-conversation-1600.webp?url";
 import { MessageCircle } from "lucide-react";
 import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
 import { useLocale } from "@/i18n/context";
@@ -24,7 +24,7 @@ const COPY = {
     ctaWhatsapp: "Continue on WhatsApp",
     note: "A new guided conversation about kindness in business is about to begin",
     imageAlt:
-      "A quiet modern London boardroom at dusk with a view of classical English architecture",
+      "Two business professionals in attentive conversation in a refined London office, golden hour light through tall windows with classical English architecture beyond",
     pullquote: '"Kindness is an executive capability, not a soft idea."',
   },
   pt: {
@@ -38,7 +38,7 @@ const COPY = {
     ctaWhatsapp: "Continuar pelo WhatsApp",
     note: "Está prestes a começar uma nova conversa guiada sobre gentileza nos negócios",
     imageAlt:
-      "Uma sala de reuniões moderna e silenciosa em Londres ao entardecer, com vista para a arquitetura clássica inglesa",
+      "Dois profissionais em uma conversa atenta num escritório refinado em Londres, com a luz quente do fim de tarde entrando pelas janelas altas com vista para a arquitetura clássica inglesa",
     pullquote: '"Gentileza é uma capacidade executiva — não uma ideia suave."',
   },
 } as const;
@@ -87,7 +87,7 @@ export function Hero() {
         </div>
 
         <div className="lg:col-span-5 relative fade-up">
-          <div className="relative aspect-[4/5] w-full overflow-hidden border border-border">
+          <div className="relative aspect-[3/2] w-full overflow-hidden border border-border">
             <picture>
               <source type="image/webp" srcSet={HERO_WEBP_SRCSET} sizes={HERO_SIZES} />
               <img
@@ -95,16 +95,16 @@ export function Hero() {
                 srcSet={HERO_JPG_SRCSET}
                 sizes={HERO_SIZES}
                 alt={t.imageAlt}
-                className="h-full w-full object-cover grayscale-[15%]"
+                className="h-full w-full object-cover"
                 width={1080}
-                height={1350}
+                height={720}
                 fetchPriority="high"
                 loading="eager"
                 decoding="async"
               />
             </picture>
           </div>
-          <div className="absolute -bottom-6 -left-6 hidden lg:block max-w-[220px] bg-ivory p-5 border border-border">
+          <div className="absolute -bottom-6 -left-6 hidden lg:block max-w-[220px] bg-ivory p-5 border border-border shadow-[0_20px_50px_-30px_rgba(0,0,0,0.35)]">
             <p className="font-serif text-base italic text-navy-deep leading-snug">{t.pullquote}</p>
             <span className="brass-rule mt-3" aria-hidden />
           </div>

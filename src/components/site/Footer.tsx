@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Linkedin } from "lucide-react";
+import { Facebook, Linkedin, Youtube } from "lucide-react";
 import { WordMark } from "./WordMark";
 import {
   ADDRESS_LINES,
@@ -20,6 +20,11 @@ const SOCIAL_LINKS = [
     href: "https://www.facebook.com/claudio.pelizari.90",
     label: "Facebook",
     Icon: Facebook,
+  },
+  {
+    href: "https://www.youtube.com/@EtiquetaEmpresarial1",
+    label: "YouTube",
+    Icon: Youtube,
   },
 ] as const;
 

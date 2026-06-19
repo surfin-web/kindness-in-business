@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HomepageContent } from "@/components/site/HomepageContent";
 import { HomepageError } from "@/components/site/HomepageError";
 import { LocaleProvider } from "@/i18n/context";
-import heroPreload720 from "@/assets/hero-boardroom-720.webp?url";
-import heroPreload1080 from "@/assets/hero-boardroom-1080.webp?url";
-import heroPreload1600 from "@/assets/hero-boardroom-1600.webp?url";
+import heroPreload720 from "@/assets/hero-conversation-720.webp?url";
+import heroPreload1080 from "@/assets/hero-conversation-1080.webp?url";
+import heroPreload1600 from "@/assets/hero-conversation-1600.webp?url";
 
 const CANONICAL = "https://kindnessinbusiness.co.uk/";
 const ALT_PT = "https://kindnessinbusiness.co.uk/pt";

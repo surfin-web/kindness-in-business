@@ -1,22 +1,35 @@
 import { useLocale } from "@/i18n/context";
+import petrobrasLogo from "@/assets/clients/petrobras.svg?url";
+import hsbcLogo from "@/assets/clients/hsbc.svg?url";
+import itauLogo from "@/assets/clients/itau.svg?url";
+import bndesLogo from "@/assets/clients/bndes.svg?url";
+import bayerLogo from "@/assets/clients/bayer.svg?url";
+import rocheLogo from "@/assets/clients/roche.svg?url";
+import nestleLogo from "@/assets/clients/nestle.svg?url";
+import geLogo from "@/assets/clients/general-electric.svg?url";
+import dellLogo from "@/assets/clients/dell.svg?url";
+import xeroxLogo from "@/assets/clients/xerox.svg?url";
+import deloitteLogo from "@/assets/clients/deloitte.svg?url";
+import prudentialLogo from "@/assets/clients/prudential.svg?url";
 
 // Curated subset of organizations Cláudio Pelizari has advised across his
 // consulting career, sourced from his LeaderShape Global faculty profile.
-// Kept text-only (no logos) on purpose: cleaner for a consultancy brand,
-// avoids third-party trademark licensing, and renders perfectly at any size.
+// SVG logos pulled from Wikimedia Commons (free) and the Wikipedia article
+// pages — rendered monochrome via CSS filter so the wall reads as one
+// editorial composition regardless of each brand's native palette.
 const CLIENTS = [
-  "Petrobras",
-  "HSBC",
-  "ITAÚ",
-  "BNDES",
-  "Bayer",
-  "Roche",
-  "Nestlé",
-  "General Electric",
-  "Dell",
-  "Xerox",
-  "Deloitte",
-  "Prudential",
+  { name: "Petrobras", logo: petrobrasLogo },
+  { name: "HSBC", logo: hsbcLogo },
+  { name: "ITAÚ", logo: itauLogo },
+  { name: "BNDES", logo: bndesLogo },
+  { name: "Bayer", logo: bayerLogo },
+  { name: "Roche", logo: rocheLogo },
+  { name: "Nestlé", logo: nestleLogo },
+  { name: "General Electric", logo: geLogo },
+  { name: "Dell", logo: dellLogo },
+  { name: "Xerox", logo: xeroxLogo },
+  { name: "Deloitte", logo: deloitteLogo },
+  { name: "Prudential", logo: prudentialLogo },
 ] as const;
 
 const COPY = {
@@ -58,14 +71,17 @@ export function ExperienceSection() {
 
         <ul
           aria-label={t.aria}
-          className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-y-6 gap-x-6 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-8"
+          className="mx-auto mt-14 grid max-w-5xl grid-cols-2 items-center gap-y-10 gap-x-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-12 lg:gap-y-12"
         >
-          {CLIENTS.map((name) => (
-            <li
-              key={name}
-              className="flex items-center justify-center text-center text-sm uppercase tracking-[0.18em] text-charcoal/70 transition-colors hover:text-navy-deep lg:text-[15px]"
-            >
-              {name}
+          {CLIENTS.map(({ name, logo }) => (
+            <li key={name} className="flex items-center justify-center">
+              <img
+                src={logo}
+                alt={name}
+                loading="lazy"
+                decoding="async"
+                className="h-9 w-auto max-w-[140px] object-contain opacity-60 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0 lg:h-10"
+              />
             </li>
           ))}
         </ul>
