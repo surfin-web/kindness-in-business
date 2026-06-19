@@ -4,6 +4,7 @@ import { Hero } from "@/components/site/Hero";
 import { ExecutiveTension } from "@/components/site/ExecutiveTension";
 import { Pillars } from "@/components/site/Pillars";
 import { AboutSection } from "@/components/site/AboutSection";
+import { ExperienceSection } from "@/components/site/ExperienceSection";
 import { Principles } from "@/components/site/Principles";
 import { KindnessConversation } from "@/components/site/KindnessConversation";
 import { ContactForm } from "@/components/site/ContactForm";
@@ -104,6 +105,7 @@ function Index() {
         <ExecutiveTension />
         <Pillars />
         <AboutSection />
+        <ExperienceSection />
         <Principles />
         <KindnessConversation />
         <ContactForm />

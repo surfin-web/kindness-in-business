@@ -22,7 +22,7 @@ export function AboutSection() {
                 srcSet={ABOUT_JPG_SRCSET}
                 sizes={ABOUT_SIZES}
                 alt="Cláudio Pelizari, founder of Kindness in Business Consulting"
-                className="h-full w-full object-cover grayscale-[15%]"
+                className="h-full w-full object-cover"
                 loading="lazy"
                 decoding="async"
                 width={1080}
