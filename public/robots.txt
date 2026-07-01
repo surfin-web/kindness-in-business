@@ -1,4 +1,18 @@
 User-agent: *
 Allow: /
 
-Sitemap: /sitemap.xml
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /api
+Disallow: /preview
+Disallow: /test
+
+# ChatGPT Search indexing (allow public marketing pages only)
+User-agent: OAI-SearchBot
+Allow: /
+
+# TODO: decide whether GPTBot should be allowed or blocked according to client policy.
+# User-agent: GPTBot
+# Disallow: /
+
+Sitemap: https://kindnessinbusiness.co.uk/sitemap.xml

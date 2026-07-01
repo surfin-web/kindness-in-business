@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "npm run check-copy && npm run check-icons && vite build",
+    "build": "npm run check-copy && npm run check-icons && npm run check-root && vite build",
     "build:dev": "vite build --mode development",
     "build:node": "SERVER_PRESET=node_server npm run build",
     "start": "node .output/server/index.mjs",
@@ -18,7 +18,8 @@
     "test:smoke": "npm run typecheck && npm run test:routes && npm run build && playwright test",
     "deployment:smoke": "npm run typecheck && npm run test:routes && npm run build && playwright test",
     "check-copy": "node scripts/check-copy.js",
-    "check-icons": "node scripts/check-icons.js"
+    "check-icons": "node scripts/check-icons.js",
+    "check-root": "node scripts/check-root.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -50,7 +50,9 @@ for (const root of COPY_ROOTS) {
     lines.forEach((line, index) => {
       FORBIDDEN_COPY.forEach(([label, pattern]) => {
         if (pattern.test(line)) {
-          failures.push(`${relative(ROOT, file)}:${index + 1} contains forbidden copy term "${label}"`);
+          failures.push(
+            `${relative(ROOT, file)}:${index + 1} contains forbidden copy term "${label}"`,
+          );
         }
       });
     });

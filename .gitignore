@@ -30,3 +30,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Accidental shell redirect artefact — breaks Vite (#/index.html)
+/#
+
+# Local deploy artefacts — do not commit
+*.zip
+kindness-node.zip
+

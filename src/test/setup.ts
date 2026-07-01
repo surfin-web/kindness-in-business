@@ -18,11 +18,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-router")>();
   const Link = forwardRef<HTMLAnchorElement, MockLinkProps>(function MockLink(props, ref) {
     const { to, href, children, ...rest } = props;
-    return createElement(
-      "a",
-      { ref, href: href ?? to ?? "#", ...rest },
-      children as ReactNode,
-    );
+    return createElement("a", { ref, href: href ?? to ?? "#", ...rest }, children as ReactNode);
   });
   return { ...actual, Link };
 });

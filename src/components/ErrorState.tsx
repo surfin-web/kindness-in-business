@@ -10,11 +10,11 @@ interface ErrorStateProps {
   message?: string;
 }
 
-export function ErrorState({ 
-  error, 
+export function ErrorState({
+  error,
   reset,
   title = "An Unexpected Departure",
-  message = "The request could not be completed as intended. Our systems have logged this occurrence for review."
+  message = "The request could not be completed as intended. Our systems have logged this occurrence for review.",
 }: ErrorStateProps) {
   const router = useRouter();
 
@@ -27,13 +27,13 @@ export function ErrorState({
       message: error.message,
       name: error.name,
       stack: error.stack,
-      url: typeof window !== "undefined" ? window.location.href : "server-side"
+      url: typeof window !== "undefined" ? window.location.href : "server-side",
     };
 
     console.error(`[CRITICAL_ERROR]`, errorLog);
-    reportLovableError(error, { 
+    reportLovableError(error, {
       boundary: "global_error_boundary",
-      custom_data: errorLog
+      custom_data: errorLog,
     });
   }, [error]);
 
@@ -42,48 +42,76 @@ export function ErrorState({
       <div className="mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-navy/5 text-navy/40">
         <AlertTriangle className="h-10 w-10" />
       </div>
-      
+
       <div className="max-w-md">
         <h1 className="mb-4 font-serif text-3xl italic text-navy sm:text-4xl">{title}</h1>
-        <p className="mb-8 text-muted-foreground leading-relaxed">
-          {message}
-        </p>
+        <p className="mb-8 text-muted-foreground leading-relaxed">{message}</p>
 
-        {(typeof process !== 'undefined' && process.env.NODE_ENV === "development" || (typeof window !== 'undefined' && window.location.hostname.includes('lovable.app'))) && (
+        {((typeof process !== "undefined" && process.env.NODE_ENV === "development") ||
+          (typeof window !== "undefined" && window.location.hostname.includes("lovable.app"))) && (
           <div className="mb-8 max-w-2xl overflow-auto rounded-lg bg-red-50 p-4 text-left text-xs font-mono text-red-800 border border-red-100 space-y-2">
             <div>
               <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Error</p>
-              <p className="font-bold break-all">{error.name}: {error.message || "(no message)"}</p>
+              <p className="font-bold break-all">
+                {error.name}: {error.message || "(no message)"}
+              </p>
             </div>
             {typeof window !== "undefined" && (
               <div>
                 <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Route</p>
-                <p className="break-all">{window.location.pathname}{window.location.search}{window.location.hash}</p>
+                <p className="break-all">
+                  {window.location.pathname}
+                  {window.location.search}
+                  {window.location.hash}
+                </p>
                 <p className="break-all opacity-70">{window.location.href}</p>
               </div>
             )}
             {(() => {
-              const anyErr = error as unknown as { status?: number; statusText?: string; response?: { status?: number; statusText?: string; url?: string }; url?: string; cause?: unknown };
+              const anyErr = error as unknown as {
+                status?: number;
+                statusText?: string;
+                response?: { status?: number; statusText?: string; url?: string };
+                url?: string;
+                cause?: unknown;
+              };
               const status = anyErr.status ?? anyErr.response?.status;
               const statusText = anyErr.statusText ?? anyErr.response?.statusText;
               const failingUrl = anyErr.url ?? anyErr.response?.url;
               if (!status && !failingUrl && !anyErr.cause) return null;
               return (
                 <div>
-                  <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Failed Request</p>
-                  {status && <p>HTTP {status} {statusText ?? ""}</p>}
+                  <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">
+                    Failed Request
+                  </p>
+                  {status && (
+                    <p>
+                      HTTP {status} {statusText ?? ""}
+                    </p>
+                  )}
                   {failingUrl && <p className="break-all">{failingUrl}</p>}
-                  {anyErr.cause != null && <p className="break-all">cause: {String((anyErr.cause as { message?: string }).message ?? anyErr.cause)}</p>}
+                  {anyErr.cause != null && (
+                    <p className="break-all">
+                      cause:{" "}
+                      {String((anyErr.cause as { message?: string }).message ?? anyErr.cause)}
+                    </p>
+                  )}
                 </div>
               );
             })()}
             <div>
-              <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">User Agent</p>
-              <p className="break-all opacity-70">{typeof navigator !== "undefined" ? navigator.userAgent : "n/a"}</p>
+              <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">
+                User Agent
+              </p>
+              <p className="break-all opacity-70">
+                {typeof navigator !== "undefined" ? navigator.userAgent : "n/a"}
+              </p>
             </div>
             <div>
               <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Stack</p>
-              <pre className="whitespace-pre-wrap opacity-80">{error.stack?.split('\n').slice(0, 8).join('\n') ?? "(no stack)"}</pre>
+              <pre className="whitespace-pre-wrap opacity-80">
+                {error.stack?.split("\n").slice(0, 8).join("\n") ?? "(no stack)"}
+              </pre>
             </div>
           </div>
         )}
@@ -99,7 +127,7 @@ export function ErrorState({
             <RefreshCw className="h-4 w-4" />
             Try Again
           </button>
-          
+
           <a
             href="/"
             className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-navy/20 bg-transparent px-8 py-3 text-sm font-medium text-navy transition-all hover:bg-navy/5 active:scale-95 sm:w-auto"
@@ -108,9 +136,9 @@ export function ErrorState({
             Return Home
           </a>
         </div>
-        
+
         <div className="mt-12 flex flex-col items-center gap-2 text-xs text-muted-foreground uppercase tracking-widest">
-          <a 
+          <a
             href="mailto:kindness@kindnessinbusiness.co.uk"
             className="flex items-center gap-2 transition-colors hover:text-navy"
           >

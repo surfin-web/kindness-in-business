@@ -1,12 +1,12 @@
-import { build } from 'esbuild';
-import fs from 'fs';
-import path from 'path';
+import { build } from "esbuild";
+import fs from "fs";
+import path from "path";
 
-const routesDir = 'src/routes';
-const files = fs.readdirSync(routesDir).filter(f => f.endsWith('.tsx') || f.endsWith('.ts'));
+const routesDir = "src/routes";
+const files = fs.readdirSync(routesDir).filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"));
 
 async function testBuild() {
-  console.log('--- Starting route compilation check ---');
+  console.log("--- Starting route compilation check ---");
   let hasError = false;
 
   for (const file of files) {
@@ -20,22 +20,24 @@ async function testBuild() {
         minify: false,
         sourcemap: false,
         write: false,
-        format: 'esm',
-        target: 'esnext',
+        format: "esm",
+        target: "esnext",
         loader: {
-          '.tsx': 'tsx',
-          '.ts': 'ts',
-          '.css': 'empty'
+          ".tsx": "tsx",
+          ".ts": "ts",
+          ".css": "empty",
         },
-        plugins: [{
-            name: 'ignore-imports',
+        plugins: [
+          {
+            name: "ignore-imports",
             setup(build) {
-                build.onResolve({ filter: /.*/ }, args => {
-                    if (args.kind === 'entry-point') return null;
-                    return { path: args.path, external: true };
-                });
-            }
-        }]
+              build.onResolve({ filter: /.*/ }, (args) => {
+                if (args.kind === "entry-point") return null;
+                return { path: args.path, external: true };
+              });
+            },
+          },
+        ],
       });
       console.log(`✅ ${file} compiled successfully`);
     } catch (e) {
@@ -46,10 +48,10 @@ async function testBuild() {
   }
 
   if (hasError) {
-    console.error('--- Compilation check FAILED ---');
+    console.error("--- Compilation check FAILED ---");
     process.exit(1);
   } else {
-    console.log('--- Compilation check PASSED ---');
+    console.log("--- Compilation check PASSED ---");
   }
 }
 

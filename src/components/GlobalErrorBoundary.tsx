@@ -12,10 +12,7 @@ interface State {
  * TanStack Router's per-route errorComponent during the initial render).
  * Logs the full stack trace to the console for fast browser inspection.
  */
-export class GlobalErrorBoundary extends React.Component<
-  { children: React.ReactNode },
-  State
-> {
+export class GlobalErrorBoundary extends React.Component<{ children: React.ReactNode }, State> {
   state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): State {
@@ -24,7 +21,7 @@ export class GlobalErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     // Full, non-truncated stack for browser DevTools.
-    // eslint-disable-next-line no-console
+
     console.error("[GLOBAL_ERROR_BOUNDARY]", {
       name: error.name,
       message: error.message,

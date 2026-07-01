@@ -9,19 +9,68 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TheKindnessConversationRouteImport } from './routes/the-kindness-conversation'
+import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SecurePlatformsRouteImport } from './routes/secure-platforms'
 import { Route as PtRouteImport } from './routes/pt'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PartnerProgrammeRouteImport } from './routes/partner-programme'
+import { Route as DigitalTrustRouteImport } from './routes/digital-trust'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AdvisoryRouteImport } from './routes/advisory'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SecurePlatformsClientPortalsCrossBorderBusinessRouteImport } from './routes/secure-platforms/client-portals-cross-border-business'
+import { Route as PtTheKindnessConversationRouteImport } from './routes/pt/the-kindness-conversation'
+import { Route as PtTermsOfUseRouteImport } from './routes/pt/terms-of-use'
+import { Route as PtTermsRouteImport } from './routes/pt/terms'
+import { Route as PtSecurePlatformsRouteImport } from './routes/pt/secure-platforms'
+import { Route as PtPrivacyPolicyRouteImport } from './routes/pt/privacy-policy'
 import { Route as PtPrivacyRouteImport } from './routes/pt/privacy'
+import { Route as PtPartnerProgrammeRouteImport } from './routes/pt/partner-programme'
+import { Route as PtDigitalTrustRouteImport } from './routes/pt/digital-trust'
 import { Route as PtCookiesRouteImport } from './routes/pt/cookies'
+import { Route as PtCookiePolicyRouteImport } from './routes/pt/cookie-policy'
+import { Route as PtContactRouteImport } from './routes/pt/contact'
+import { Route as PtAdvisoryRouteImport } from './routes/pt/advisory'
+import { Route as PtAboutRouteImport } from './routes/pt/about'
+import { Route as PartnerProgrammeDigitalCertificatePartnerRouteImport } from './routes/partner-programme/digital-certificate-partner'
+import { Route as PartnerProgrammeBusinessSolutionsIntroducerRouteImport } from './routes/partner-programme/business-solutions-introducer'
+import { Route as DigitalTrustECpfAbroadRouteImport } from './routes/digital-trust/e-cpf-abroad'
+import { Route as DigitalTrustECnpjAbroadRouteImport } from './routes/digital-trust/e-cnpj-abroad'
+import { Route as DigitalTrustBrazilianDigitalCertificateUkRouteImport } from './routes/digital-trust/brazilian-digital-certificate-uk'
+import { Route as ApiPartnerApplicationRouteImport } from './routes/api/partner-application'
 import { Route as ApiLeadRouteImport } from './routes/api/lead'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 
+const TheKindnessConversationRoute = TheKindnessConversationRouteImport.update({
+  id: '/the-kindness-conversation',
+  path: '/the-kindness-conversation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsOfUseRoute = TermsOfUseRouteImport.update({
+  id: '/terms-of-use',
+  path: '/terms-of-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurePlatformsRoute = SecurePlatformsRouteImport.update({
+  id: '/secure-platforms',
+  path: '/secure-platforms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PtRoute = PtRouteImport.update({
@@ -29,9 +78,24 @@ const PtRoute = PtRouteImport.update({
   path: '/pt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnerProgrammeRoute = PartnerProgrammeRouteImport.update({
+  id: '/partner-programme',
+  path: '/partner-programme',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DigitalTrustRoute = DigitalTrustRouteImport.update({
+  id: '/digital-trust',
+  path: '/digital-trust',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CookiesRoute = CookiesRouteImport.update({
@@ -39,20 +103,135 @@ const CookiesRoute = CookiesRouteImport.update({
   path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CookiePolicyRoute = CookiePolicyRouteImport.update({
+  id: '/cookie-policy',
+  path: '/cookie-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdvisoryRoute = AdvisoryRouteImport.update({
+  id: '/advisory',
+  path: '/advisory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SecurePlatformsClientPortalsCrossBorderBusinessRoute =
+  SecurePlatformsClientPortalsCrossBorderBusinessRouteImport.update({
+    id: '/client-portals-cross-border-business',
+    path: '/client-portals-cross-border-business',
+    getParentRoute: () => SecurePlatformsRoute,
+  } as any)
+const PtTheKindnessConversationRoute =
+  PtTheKindnessConversationRouteImport.update({
+    id: '/the-kindness-conversation',
+    path: '/the-kindness-conversation',
+    getParentRoute: () => PtRoute,
+  } as any)
+const PtTermsOfUseRoute = PtTermsOfUseRouteImport.update({
+  id: '/terms-of-use',
+  path: '/terms-of-use',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtTermsRoute = PtTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtSecurePlatformsRoute = PtSecurePlatformsRouteImport.update({
+  id: '/secure-platforms',
+  path: '/secure-platforms',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtPrivacyPolicyRoute = PtPrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => PtRoute,
 } as any)
 const PtPrivacyRoute = PtPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
   getParentRoute: () => PtRoute,
 } as any)
+const PtPartnerProgrammeRoute = PtPartnerProgrammeRouteImport.update({
+  id: '/partner-programme',
+  path: '/partner-programme',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtDigitalTrustRoute = PtDigitalTrustRouteImport.update({
+  id: '/digital-trust',
+  path: '/digital-trust',
+  getParentRoute: () => PtRoute,
+} as any)
 const PtCookiesRoute = PtCookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
   getParentRoute: () => PtRoute,
+} as any)
+const PtCookiePolicyRoute = PtCookiePolicyRouteImport.update({
+  id: '/cookie-policy',
+  path: '/cookie-policy',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtContactRoute = PtContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtAdvisoryRoute = PtAdvisoryRouteImport.update({
+  id: '/advisory',
+  path: '/advisory',
+  getParentRoute: () => PtRoute,
+} as any)
+const PtAboutRoute = PtAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => PtRoute,
+} as any)
+const PartnerProgrammeDigitalCertificatePartnerRoute =
+  PartnerProgrammeDigitalCertificatePartnerRouteImport.update({
+    id: '/digital-certificate-partner',
+    path: '/digital-certificate-partner',
+    getParentRoute: () => PartnerProgrammeRoute,
+  } as any)
+const PartnerProgrammeBusinessSolutionsIntroducerRoute =
+  PartnerProgrammeBusinessSolutionsIntroducerRouteImport.update({
+    id: '/business-solutions-introducer',
+    path: '/business-solutions-introducer',
+    getParentRoute: () => PartnerProgrammeRoute,
+  } as any)
+const DigitalTrustECpfAbroadRoute = DigitalTrustECpfAbroadRouteImport.update({
+  id: '/e-cpf-abroad',
+  path: '/e-cpf-abroad',
+  getParentRoute: () => DigitalTrustRoute,
+} as any)
+const DigitalTrustECnpjAbroadRoute = DigitalTrustECnpjAbroadRouteImport.update({
+  id: '/e-cnpj-abroad',
+  path: '/e-cnpj-abroad',
+  getParentRoute: () => DigitalTrustRoute,
+} as any)
+const DigitalTrustBrazilianDigitalCertificateUkRoute =
+  DigitalTrustBrazilianDigitalCertificateUkRouteImport.update({
+    id: '/brazilian-digital-certificate-uk',
+    path: '/brazilian-digital-certificate-uk',
+    getParentRoute: () => DigitalTrustRoute,
+  } as any)
+const ApiPartnerApplicationRoute = ApiPartnerApplicationRouteImport.update({
+  id: '/api/partner-application',
+  path: '/api/partner-application',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiLeadRoute = ApiLeadRouteImport.update({
   id: '/api/lead',
@@ -67,91 +246,305 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/advisory': typeof AdvisoryRoute
+  '/contact': typeof ContactRoute
+  '/cookie-policy': typeof CookiePolicyRoute
   '/cookies': typeof CookiesRoute
+  '/digital-trust': typeof DigitalTrustRouteWithChildren
+  '/partner-programme': typeof PartnerProgrammeRouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/pt': typeof PtRouteWithChildren
+  '/secure-platforms': typeof SecurePlatformsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/terms-of-use': typeof TermsOfUseRoute
+  '/the-kindness-conversation': typeof TheKindnessConversationRoute
   '/api/health': typeof ApiHealthRoute
   '/api/lead': typeof ApiLeadRoute
+  '/api/partner-application': typeof ApiPartnerApplicationRoute
+  '/digital-trust/brazilian-digital-certificate-uk': typeof DigitalTrustBrazilianDigitalCertificateUkRoute
+  '/digital-trust/e-cnpj-abroad': typeof DigitalTrustECnpjAbroadRoute
+  '/digital-trust/e-cpf-abroad': typeof DigitalTrustECpfAbroadRoute
+  '/partner-programme/business-solutions-introducer': typeof PartnerProgrammeBusinessSolutionsIntroducerRoute
+  '/partner-programme/digital-certificate-partner': typeof PartnerProgrammeDigitalCertificatePartnerRoute
+  '/pt/about': typeof PtAboutRoute
+  '/pt/advisory': typeof PtAdvisoryRoute
+  '/pt/contact': typeof PtContactRoute
+  '/pt/cookie-policy': typeof PtCookiePolicyRoute
   '/pt/cookies': typeof PtCookiesRoute
+  '/pt/digital-trust': typeof PtDigitalTrustRoute
+  '/pt/partner-programme': typeof PtPartnerProgrammeRoute
   '/pt/privacy': typeof PtPrivacyRoute
+  '/pt/privacy-policy': typeof PtPrivacyPolicyRoute
+  '/pt/secure-platforms': typeof PtSecurePlatformsRoute
+  '/pt/terms': typeof PtTermsRoute
+  '/pt/terms-of-use': typeof PtTermsOfUseRoute
+  '/pt/the-kindness-conversation': typeof PtTheKindnessConversationRoute
+  '/secure-platforms/client-portals-cross-border-business': typeof SecurePlatformsClientPortalsCrossBorderBusinessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/advisory': typeof AdvisoryRoute
+  '/contact': typeof ContactRoute
+  '/cookie-policy': typeof CookiePolicyRoute
   '/cookies': typeof CookiesRoute
+  '/digital-trust': typeof DigitalTrustRouteWithChildren
+  '/partner-programme': typeof PartnerProgrammeRouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/pt': typeof PtRouteWithChildren
+  '/secure-platforms': typeof SecurePlatformsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/terms-of-use': typeof TermsOfUseRoute
+  '/the-kindness-conversation': typeof TheKindnessConversationRoute
   '/api/health': typeof ApiHealthRoute
   '/api/lead': typeof ApiLeadRoute
+  '/api/partner-application': typeof ApiPartnerApplicationRoute
+  '/digital-trust/brazilian-digital-certificate-uk': typeof DigitalTrustBrazilianDigitalCertificateUkRoute
+  '/digital-trust/e-cnpj-abroad': typeof DigitalTrustECnpjAbroadRoute
+  '/digital-trust/e-cpf-abroad': typeof DigitalTrustECpfAbroadRoute
+  '/partner-programme/business-solutions-introducer': typeof PartnerProgrammeBusinessSolutionsIntroducerRoute
+  '/partner-programme/digital-certificate-partner': typeof PartnerProgrammeDigitalCertificatePartnerRoute
+  '/pt/about': typeof PtAboutRoute
+  '/pt/advisory': typeof PtAdvisoryRoute
+  '/pt/contact': typeof PtContactRoute
+  '/pt/cookie-policy': typeof PtCookiePolicyRoute
   '/pt/cookies': typeof PtCookiesRoute
+  '/pt/digital-trust': typeof PtDigitalTrustRoute
+  '/pt/partner-programme': typeof PtPartnerProgrammeRoute
   '/pt/privacy': typeof PtPrivacyRoute
+  '/pt/privacy-policy': typeof PtPrivacyPolicyRoute
+  '/pt/secure-platforms': typeof PtSecurePlatformsRoute
+  '/pt/terms': typeof PtTermsRoute
+  '/pt/terms-of-use': typeof PtTermsOfUseRoute
+  '/pt/the-kindness-conversation': typeof PtTheKindnessConversationRoute
+  '/secure-platforms/client-portals-cross-border-business': typeof SecurePlatformsClientPortalsCrossBorderBusinessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/advisory': typeof AdvisoryRoute
+  '/contact': typeof ContactRoute
+  '/cookie-policy': typeof CookiePolicyRoute
   '/cookies': typeof CookiesRoute
+  '/digital-trust': typeof DigitalTrustRouteWithChildren
+  '/partner-programme': typeof PartnerProgrammeRouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/pt': typeof PtRouteWithChildren
+  '/secure-platforms': typeof SecurePlatformsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/terms-of-use': typeof TermsOfUseRoute
+  '/the-kindness-conversation': typeof TheKindnessConversationRoute
   '/api/health': typeof ApiHealthRoute
   '/api/lead': typeof ApiLeadRoute
+  '/api/partner-application': typeof ApiPartnerApplicationRoute
+  '/digital-trust/brazilian-digital-certificate-uk': typeof DigitalTrustBrazilianDigitalCertificateUkRoute
+  '/digital-trust/e-cnpj-abroad': typeof DigitalTrustECnpjAbroadRoute
+  '/digital-trust/e-cpf-abroad': typeof DigitalTrustECpfAbroadRoute
+  '/partner-programme/business-solutions-introducer': typeof PartnerProgrammeBusinessSolutionsIntroducerRoute
+  '/partner-programme/digital-certificate-partner': typeof PartnerProgrammeDigitalCertificatePartnerRoute
+  '/pt/about': typeof PtAboutRoute
+  '/pt/advisory': typeof PtAdvisoryRoute
+  '/pt/contact': typeof PtContactRoute
+  '/pt/cookie-policy': typeof PtCookiePolicyRoute
   '/pt/cookies': typeof PtCookiesRoute
+  '/pt/digital-trust': typeof PtDigitalTrustRoute
+  '/pt/partner-programme': typeof PtPartnerProgrammeRoute
   '/pt/privacy': typeof PtPrivacyRoute
+  '/pt/privacy-policy': typeof PtPrivacyPolicyRoute
+  '/pt/secure-platforms': typeof PtSecurePlatformsRoute
+  '/pt/terms': typeof PtTermsRoute
+  '/pt/terms-of-use': typeof PtTermsOfUseRoute
+  '/pt/the-kindness-conversation': typeof PtTheKindnessConversationRoute
+  '/secure-platforms/client-portals-cross-border-business': typeof SecurePlatformsClientPortalsCrossBorderBusinessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/advisory'
+    | '/contact'
+    | '/cookie-policy'
     | '/cookies'
+    | '/digital-trust'
+    | '/partner-programme'
     | '/privacy'
+    | '/privacy-policy'
     | '/pt'
+    | '/secure-platforms'
     | '/sitemap.xml'
+    | '/terms'
+    | '/terms-of-use'
+    | '/the-kindness-conversation'
     | '/api/health'
     | '/api/lead'
+    | '/api/partner-application'
+    | '/digital-trust/brazilian-digital-certificate-uk'
+    | '/digital-trust/e-cnpj-abroad'
+    | '/digital-trust/e-cpf-abroad'
+    | '/partner-programme/business-solutions-introducer'
+    | '/partner-programme/digital-certificate-partner'
+    | '/pt/about'
+    | '/pt/advisory'
+    | '/pt/contact'
+    | '/pt/cookie-policy'
     | '/pt/cookies'
+    | '/pt/digital-trust'
+    | '/pt/partner-programme'
     | '/pt/privacy'
+    | '/pt/privacy-policy'
+    | '/pt/secure-platforms'
+    | '/pt/terms'
+    | '/pt/terms-of-use'
+    | '/pt/the-kindness-conversation'
+    | '/secure-platforms/client-portals-cross-border-business'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/advisory'
+    | '/contact'
+    | '/cookie-policy'
     | '/cookies'
+    | '/digital-trust'
+    | '/partner-programme'
     | '/privacy'
+    | '/privacy-policy'
     | '/pt'
+    | '/secure-platforms'
     | '/sitemap.xml'
+    | '/terms'
+    | '/terms-of-use'
+    | '/the-kindness-conversation'
     | '/api/health'
     | '/api/lead'
+    | '/api/partner-application'
+    | '/digital-trust/brazilian-digital-certificate-uk'
+    | '/digital-trust/e-cnpj-abroad'
+    | '/digital-trust/e-cpf-abroad'
+    | '/partner-programme/business-solutions-introducer'
+    | '/partner-programme/digital-certificate-partner'
+    | '/pt/about'
+    | '/pt/advisory'
+    | '/pt/contact'
+    | '/pt/cookie-policy'
     | '/pt/cookies'
+    | '/pt/digital-trust'
+    | '/pt/partner-programme'
     | '/pt/privacy'
+    | '/pt/privacy-policy'
+    | '/pt/secure-platforms'
+    | '/pt/terms'
+    | '/pt/terms-of-use'
+    | '/pt/the-kindness-conversation'
+    | '/secure-platforms/client-portals-cross-border-business'
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/advisory'
+    | '/contact'
+    | '/cookie-policy'
     | '/cookies'
+    | '/digital-trust'
+    | '/partner-programme'
     | '/privacy'
+    | '/privacy-policy'
     | '/pt'
+    | '/secure-platforms'
     | '/sitemap.xml'
+    | '/terms'
+    | '/terms-of-use'
+    | '/the-kindness-conversation'
     | '/api/health'
     | '/api/lead'
+    | '/api/partner-application'
+    | '/digital-trust/brazilian-digital-certificate-uk'
+    | '/digital-trust/e-cnpj-abroad'
+    | '/digital-trust/e-cpf-abroad'
+    | '/partner-programme/business-solutions-introducer'
+    | '/partner-programme/digital-certificate-partner'
+    | '/pt/about'
+    | '/pt/advisory'
+    | '/pt/contact'
+    | '/pt/cookie-policy'
     | '/pt/cookies'
+    | '/pt/digital-trust'
+    | '/pt/partner-programme'
     | '/pt/privacy'
+    | '/pt/privacy-policy'
+    | '/pt/secure-platforms'
+    | '/pt/terms'
+    | '/pt/terms-of-use'
+    | '/pt/the-kindness-conversation'
+    | '/secure-platforms/client-portals-cross-border-business'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AdvisoryRoute: typeof AdvisoryRoute
+  ContactRoute: typeof ContactRoute
+  CookiePolicyRoute: typeof CookiePolicyRoute
   CookiesRoute: typeof CookiesRoute
+  DigitalTrustRoute: typeof DigitalTrustRouteWithChildren
+  PartnerProgrammeRoute: typeof PartnerProgrammeRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   PtRoute: typeof PtRouteWithChildren
+  SecurePlatformsRoute: typeof SecurePlatformsRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
+  TermsOfUseRoute: typeof TermsOfUseRoute
+  TheKindnessConversationRoute: typeof TheKindnessConversationRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLeadRoute: typeof ApiLeadRoute
+  ApiPartnerApplicationRoute: typeof ApiPartnerApplicationRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/the-kindness-conversation': {
+      id: '/the-kindness-conversation'
+      path: '/the-kindness-conversation'
+      fullPath: '/the-kindness-conversation'
+      preLoaderRoute: typeof TheKindnessConversationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms-of-use': {
+      id: '/terms-of-use'
+      path: '/terms-of-use'
+      fullPath: '/terms-of-use'
+      preLoaderRoute: typeof TermsOfUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/secure-platforms': {
+      id: '/secure-platforms'
+      path: '/secure-platforms'
+      fullPath: '/secure-platforms'
+      preLoaderRoute: typeof SecurePlatformsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pt': {
@@ -161,11 +554,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partner-programme': {
+      id: '/partner-programme'
+      path: '/partner-programme'
+      fullPath: '/partner-programme'
+      preLoaderRoute: typeof PartnerProgrammeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/digital-trust': {
+      id: '/digital-trust'
+      path: '/digital-trust'
+      fullPath: '/digital-trust'
+      preLoaderRoute: typeof DigitalTrustRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cookies': {
@@ -175,12 +589,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cookie-policy': {
+      id: '/cookie-policy'
+      path: '/cookie-policy'
+      fullPath: '/cookie-policy'
+      preLoaderRoute: typeof CookiePolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/advisory': {
+      id: '/advisory'
+      path: '/advisory'
+      fullPath: '/advisory'
+      preLoaderRoute: typeof AdvisoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/secure-platforms/client-portals-cross-border-business': {
+      id: '/secure-platforms/client-portals-cross-border-business'
+      path: '/client-portals-cross-border-business'
+      fullPath: '/secure-platforms/client-portals-cross-border-business'
+      preLoaderRoute: typeof SecurePlatformsClientPortalsCrossBorderBusinessRouteImport
+      parentRoute: typeof SecurePlatformsRoute
+    }
+    '/pt/the-kindness-conversation': {
+      id: '/pt/the-kindness-conversation'
+      path: '/the-kindness-conversation'
+      fullPath: '/pt/the-kindness-conversation'
+      preLoaderRoute: typeof PtTheKindnessConversationRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/terms-of-use': {
+      id: '/pt/terms-of-use'
+      path: '/terms-of-use'
+      fullPath: '/pt/terms-of-use'
+      preLoaderRoute: typeof PtTermsOfUseRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/terms': {
+      id: '/pt/terms'
+      path: '/terms'
+      fullPath: '/pt/terms'
+      preLoaderRoute: typeof PtTermsRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/secure-platforms': {
+      id: '/pt/secure-platforms'
+      path: '/secure-platforms'
+      fullPath: '/pt/secure-platforms'
+      preLoaderRoute: typeof PtSecurePlatformsRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/privacy-policy': {
+      id: '/pt/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/pt/privacy-policy'
+      preLoaderRoute: typeof PtPrivacyPolicyRouteImport
+      parentRoute: typeof PtRoute
     }
     '/pt/privacy': {
       id: '/pt/privacy'
@@ -189,12 +673,96 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PtPrivacyRouteImport
       parentRoute: typeof PtRoute
     }
+    '/pt/partner-programme': {
+      id: '/pt/partner-programme'
+      path: '/partner-programme'
+      fullPath: '/pt/partner-programme'
+      preLoaderRoute: typeof PtPartnerProgrammeRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/digital-trust': {
+      id: '/pt/digital-trust'
+      path: '/digital-trust'
+      fullPath: '/pt/digital-trust'
+      preLoaderRoute: typeof PtDigitalTrustRouteImport
+      parentRoute: typeof PtRoute
+    }
     '/pt/cookies': {
       id: '/pt/cookies'
       path: '/cookies'
       fullPath: '/pt/cookies'
       preLoaderRoute: typeof PtCookiesRouteImport
       parentRoute: typeof PtRoute
+    }
+    '/pt/cookie-policy': {
+      id: '/pt/cookie-policy'
+      path: '/cookie-policy'
+      fullPath: '/pt/cookie-policy'
+      preLoaderRoute: typeof PtCookiePolicyRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/contact': {
+      id: '/pt/contact'
+      path: '/contact'
+      fullPath: '/pt/contact'
+      preLoaderRoute: typeof PtContactRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/advisory': {
+      id: '/pt/advisory'
+      path: '/advisory'
+      fullPath: '/pt/advisory'
+      preLoaderRoute: typeof PtAdvisoryRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/pt/about': {
+      id: '/pt/about'
+      path: '/about'
+      fullPath: '/pt/about'
+      preLoaderRoute: typeof PtAboutRouteImport
+      parentRoute: typeof PtRoute
+    }
+    '/partner-programme/digital-certificate-partner': {
+      id: '/partner-programme/digital-certificate-partner'
+      path: '/digital-certificate-partner'
+      fullPath: '/partner-programme/digital-certificate-partner'
+      preLoaderRoute: typeof PartnerProgrammeDigitalCertificatePartnerRouteImport
+      parentRoute: typeof PartnerProgrammeRoute
+    }
+    '/partner-programme/business-solutions-introducer': {
+      id: '/partner-programme/business-solutions-introducer'
+      path: '/business-solutions-introducer'
+      fullPath: '/partner-programme/business-solutions-introducer'
+      preLoaderRoute: typeof PartnerProgrammeBusinessSolutionsIntroducerRouteImport
+      parentRoute: typeof PartnerProgrammeRoute
+    }
+    '/digital-trust/e-cpf-abroad': {
+      id: '/digital-trust/e-cpf-abroad'
+      path: '/e-cpf-abroad'
+      fullPath: '/digital-trust/e-cpf-abroad'
+      preLoaderRoute: typeof DigitalTrustECpfAbroadRouteImport
+      parentRoute: typeof DigitalTrustRoute
+    }
+    '/digital-trust/e-cnpj-abroad': {
+      id: '/digital-trust/e-cnpj-abroad'
+      path: '/e-cnpj-abroad'
+      fullPath: '/digital-trust/e-cnpj-abroad'
+      preLoaderRoute: typeof DigitalTrustECnpjAbroadRouteImport
+      parentRoute: typeof DigitalTrustRoute
+    }
+    '/digital-trust/brazilian-digital-certificate-uk': {
+      id: '/digital-trust/brazilian-digital-certificate-uk'
+      path: '/brazilian-digital-certificate-uk'
+      fullPath: '/digital-trust/brazilian-digital-certificate-uk'
+      preLoaderRoute: typeof DigitalTrustBrazilianDigitalCertificateUkRouteImport
+      parentRoute: typeof DigitalTrustRoute
+    }
+    '/api/partner-application': {
+      id: '/api/partner-application'
+      path: '/api/partner-application'
+      fullPath: '/api/partner-application'
+      preLoaderRoute: typeof ApiPartnerApplicationRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/lead': {
       id: '/api/lead'
@@ -213,26 +781,105 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DigitalTrustRouteChildren {
+  DigitalTrustBrazilianDigitalCertificateUkRoute: typeof DigitalTrustBrazilianDigitalCertificateUkRoute
+  DigitalTrustECnpjAbroadRoute: typeof DigitalTrustECnpjAbroadRoute
+  DigitalTrustECpfAbroadRoute: typeof DigitalTrustECpfAbroadRoute
+}
+
+const DigitalTrustRouteChildren: DigitalTrustRouteChildren = {
+  DigitalTrustBrazilianDigitalCertificateUkRoute:
+    DigitalTrustBrazilianDigitalCertificateUkRoute,
+  DigitalTrustECnpjAbroadRoute: DigitalTrustECnpjAbroadRoute,
+  DigitalTrustECpfAbroadRoute: DigitalTrustECpfAbroadRoute,
+}
+
+const DigitalTrustRouteWithChildren = DigitalTrustRoute._addFileChildren(
+  DigitalTrustRouteChildren,
+)
+
+interface PartnerProgrammeRouteChildren {
+  PartnerProgrammeBusinessSolutionsIntroducerRoute: typeof PartnerProgrammeBusinessSolutionsIntroducerRoute
+  PartnerProgrammeDigitalCertificatePartnerRoute: typeof PartnerProgrammeDigitalCertificatePartnerRoute
+}
+
+const PartnerProgrammeRouteChildren: PartnerProgrammeRouteChildren = {
+  PartnerProgrammeBusinessSolutionsIntroducerRoute:
+    PartnerProgrammeBusinessSolutionsIntroducerRoute,
+  PartnerProgrammeDigitalCertificatePartnerRoute:
+    PartnerProgrammeDigitalCertificatePartnerRoute,
+}
+
+const PartnerProgrammeRouteWithChildren =
+  PartnerProgrammeRoute._addFileChildren(PartnerProgrammeRouteChildren)
+
 interface PtRouteChildren {
+  PtAboutRoute: typeof PtAboutRoute
+  PtAdvisoryRoute: typeof PtAdvisoryRoute
+  PtContactRoute: typeof PtContactRoute
+  PtCookiePolicyRoute: typeof PtCookiePolicyRoute
   PtCookiesRoute: typeof PtCookiesRoute
+  PtDigitalTrustRoute: typeof PtDigitalTrustRoute
+  PtPartnerProgrammeRoute: typeof PtPartnerProgrammeRoute
   PtPrivacyRoute: typeof PtPrivacyRoute
+  PtPrivacyPolicyRoute: typeof PtPrivacyPolicyRoute
+  PtSecurePlatformsRoute: typeof PtSecurePlatformsRoute
+  PtTermsRoute: typeof PtTermsRoute
+  PtTermsOfUseRoute: typeof PtTermsOfUseRoute
+  PtTheKindnessConversationRoute: typeof PtTheKindnessConversationRoute
 }
 
 const PtRouteChildren: PtRouteChildren = {
+  PtAboutRoute: PtAboutRoute,
+  PtAdvisoryRoute: PtAdvisoryRoute,
+  PtContactRoute: PtContactRoute,
+  PtCookiePolicyRoute: PtCookiePolicyRoute,
   PtCookiesRoute: PtCookiesRoute,
+  PtDigitalTrustRoute: PtDigitalTrustRoute,
+  PtPartnerProgrammeRoute: PtPartnerProgrammeRoute,
   PtPrivacyRoute: PtPrivacyRoute,
+  PtPrivacyPolicyRoute: PtPrivacyPolicyRoute,
+  PtSecurePlatformsRoute: PtSecurePlatformsRoute,
+  PtTermsRoute: PtTermsRoute,
+  PtTermsOfUseRoute: PtTermsOfUseRoute,
+  PtTheKindnessConversationRoute: PtTheKindnessConversationRoute,
 }
 
 const PtRouteWithChildren = PtRoute._addFileChildren(PtRouteChildren)
 
+interface SecurePlatformsRouteChildren {
+  SecurePlatformsClientPortalsCrossBorderBusinessRoute: typeof SecurePlatformsClientPortalsCrossBorderBusinessRoute
+}
+
+const SecurePlatformsRouteChildren: SecurePlatformsRouteChildren = {
+  SecurePlatformsClientPortalsCrossBorderBusinessRoute:
+    SecurePlatformsClientPortalsCrossBorderBusinessRoute,
+}
+
+const SecurePlatformsRouteWithChildren = SecurePlatformsRoute._addFileChildren(
+  SecurePlatformsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AdvisoryRoute: AdvisoryRoute,
+  ContactRoute: ContactRoute,
+  CookiePolicyRoute: CookiePolicyRoute,
   CookiesRoute: CookiesRoute,
+  DigitalTrustRoute: DigitalTrustRouteWithChildren,
+  PartnerProgrammeRoute: PartnerProgrammeRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   PtRoute: PtRouteWithChildren,
+  SecurePlatformsRoute: SecurePlatformsRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
+  TermsOfUseRoute: TermsOfUseRoute,
+  TheKindnessConversationRoute: TheKindnessConversationRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLeadRoute: ApiLeadRoute,
+  ApiPartnerApplicationRoute: ApiPartnerApplicationRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

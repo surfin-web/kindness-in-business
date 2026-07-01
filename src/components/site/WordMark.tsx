@@ -1,15 +1,18 @@
 import logoDark from "@/assets/kb-logo.png?url";
 import logoLight from "@/assets/kb-logo-light.png?url";
+import { Link } from "@tanstack/react-router";
+import { useLocalizedPath } from "@/i18n/context";
 
 const LOGO_WIDTH = 608;
 const LOGO_HEIGHT = 204;
 
 export function WordMark({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const src = tone === "light" ? logoLight : logoDark;
+  const home = useLocalizedPath("/");
 
   return (
-    <a
-      href="#top"
+    <Link
+      to={home as never}
       className="inline-flex shrink-0 items-center"
       aria-label="Kindness in Business Consulting — Home"
     >
@@ -27,6 +30,6 @@ export function WordMark({ tone = "dark" }: { tone?: "dark" | "light" }) {
           decoding="async"
         />
       </span>
-    </a>
+    </Link>
   );
 }

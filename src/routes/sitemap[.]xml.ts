@@ -1,15 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { logRouteError } from "@/lib/structured-logging";
+import { CANONICAL_ORIGIN, SITEMAP_PATHS, SITEMAP_PT_PATHS } from "@/lib/seo";
 
 interface SitemapEntry {
   path: string;
-  lastmod?: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
 }
 
-// Canonical production origin — sitemap URLs MUST use this regardless of host.
-const CANONICAL_ORIGIN = "https://kindnessinbusiness.co.uk";
+const CANONICAL_ORIGIN_LEGACY = CANONICAL_ORIGIN;
 
 export const Route = createFileRoute("/sitemap.xml")({
   beforeLoad: () => {
@@ -20,25 +19,44 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const startedAt = Date.now();
         const requestId = Math.random().toString(36).substring(7);
-        const lastmod = new Date().toISOString().split("T")[0];
 
         try {
           console.log(`[sitemap.xml] [${requestId}] generating canonical sitemap`);
 
+          const priorityFor = (path: string): string => {
+            if (path === "/" || path === "/pt") return "1.0";
+            if (path.includes("privacy") || path.includes("cookie") || path.includes("terms"))
+              return "0.3";
+            return "0.8";
+          };
+
+          const changefreqFor = (path: string): SitemapEntry["changefreq"] => {
+            if (path.includes("privacy") || path.includes("cookie") || path.includes("terms"))
+              return "yearly";
+            if (path === "/" || path === "/pt") return "weekly";
+            return "monthly";
+          };
+
           const entries: SitemapEntry[] = [
-            { path: "/", changefreq: "weekly", priority: "1.0", lastmod },
-            { path: "/pt", changefreq: "weekly", priority: "1.0", lastmod },
-            { path: "/privacy", changefreq: "yearly", priority: "0.3", lastmod },
-            { path: "/cookies", changefreq: "yearly", priority: "0.3", lastmod },
-            { path: "/pt/privacy", changefreq: "yearly", priority: "0.3", lastmod },
-            { path: "/pt/cookies", changefreq: "yearly", priority: "0.3", lastmod },
+            ...SITEMAP_PATHS.map((path) => ({
+              path,
+              changefreq: changefreqFor(path),
+              priority: priorityFor(path),
+            })),
+            ...SITEMAP_PT_PATHS.map((path) => ({
+              path,
+              changefreq: changefreqFor(path),
+              priority: priorityFor(path),
+            })),
           ];
+
+          const lastmod = new Date().toISOString().slice(0, 10);
 
           const urls = entries.map((e) =>
             [
               `  <url>`,
-              `    <loc>${CANONICAL_ORIGIN}${e.path}</loc>`,
-              e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
+              `    <loc>${CANONICAL_ORIGIN_LEGACY}${e.path}</loc>`,
+              `    <lastmod>${lastmod}</lastmod>`,
               e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
               e.priority ? `    <priority>${e.priority}</priority>` : null,
               `  </url>`,

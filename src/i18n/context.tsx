@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 
 export type Locale = "en" | "pt";
 
@@ -12,13 +12,11 @@ export const LocaleContext = createContext<Locale>("en");
  * top of their tree; individual components don't need to thread the locale
  * through props.
  */
-export function LocaleProvider({
-  locale,
-  children,
-}: {
-  locale: Locale;
-  children: ReactNode;
-}) {
+export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
+  useEffect(() => {
+    document.documentElement.lang = locale === "pt" ? "pt-BR" : "en-GB";
+  }, [locale]);
+
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 
@@ -35,7 +33,12 @@ export function useLocale(): Locale {
  */
 export function localizedPath(path: string, locale: Locale): string {
   if (locale === "en") return path;
-  if (path.startsWith("#") || path.startsWith("http") || path.startsWith("mailto:") || path.startsWith("tel:")) {
+  if (
+    path.startsWith("#") ||
+    path.startsWith("http") ||
+    path.startsWith("mailto:") ||
+    path.startsWith("tel:")
+  ) {
     return path;
   }
   if (path === "/") return "/pt";

@@ -1,8 +1,8 @@
 /**
  * Structured logging helper for consistent error diagnostics in production.
- * 
+ *
  * Outputs JSON-shaped logs that include the request path, route module name,
- * timestamp, and full stack trace — making it easy to filter and trace 
+ * timestamp, and full stack trace — making it easy to filter and trace
  * route failures in log aggregators.
  */
 
@@ -28,10 +28,7 @@ export interface StructuredErrorLog {
 /**
  * Log a route or runtime error in a consistent, parseable format.
  */
-export function logRouteError(
-  error: unknown,
-  context: LogContext = {}
-): StructuredErrorLog {
+export function logRouteError(error: unknown, context: LogContext = {}): StructuredErrorLog {
   const err = error instanceof Error ? error : new Error(String(error));
   const { path, module, requestId, ...rest } = context;
 
@@ -55,10 +52,7 @@ export function logRouteError(
 /**
  * Log a structured warn-level event for non-fatal route issues.
  */
-export function logRouteWarning(
-  message: string,
-  context: LogContext = {}
-): void {
+export function logRouteWarning(message: string, context: LogContext = {}): void {
   const { path, module, requestId, ...rest } = context;
   const entry = {
     level: "warn" as const,

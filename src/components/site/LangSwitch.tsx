@@ -11,8 +11,7 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
   const otherLocale: "en" | "pt" = locale === "en" ? "pt" : "en";
   const otherHref = otherLocale === "en" ? "/" : "/pt";
   const otherLabel = otherLocale === "en" ? "EN" : "PT";
-  const ariaLabel =
-    otherLocale === "en" ? "Switch to English" : "Mudar para Português";
+  const ariaLabel = otherLocale === "en" ? "Switch to English" : "Mudar para Português";
 
   return (
     <a

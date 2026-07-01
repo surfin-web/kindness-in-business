@@ -5,20 +5,52 @@ const COPY = {
     eyebrow: "The executive view",
     heading: "A quiet capability with measurable consequences.",
     items: [
-      { k: "I", t: "Global teams are diverse", d: "International talent brings perspective — and complexity that must be led with intent." },
-      { k: "II", t: "Communication can be fragile", d: "Tone, language and context shape every decision across borders and time zones." },
-      { k: "III", t: "Culture shapes performance", d: "What teams tolerate, repeat and reward becomes the operating system of the business." },
-      { k: "IV", t: "Respect is a business system", d: "Designed properly, kindness compounds in trust, retention and customer experience." },
+      {
+        k: "I",
+        t: "Global teams are diverse",
+        d: "International talent brings perspective — and complexity that must be led with intent.",
+      },
+      {
+        k: "II",
+        t: "Communication can be fragile",
+        d: "Tone, language and context shape every decision across borders and time zones.",
+      },
+      {
+        k: "III",
+        t: "Culture shapes performance",
+        d: "What teams tolerate, repeat and reward becomes the operating system of the business.",
+      },
+      {
+        k: "IV",
+        t: "Respect is a business system",
+        d: "Designed properly, kindness compounds in trust, retention and customer experience.",
+      },
     ],
   },
   pt: {
     eyebrow: "O olhar executivo",
     heading: "Uma capacidade silenciosa com consequências mensuráveis.",
     items: [
-      { k: "I", t: "Times globais são diversos", d: "O talento internacional traz perspectiva — e uma complexidade que precisa ser conduzida com intenção." },
-      { k: "II", t: "A comunicação é frágil", d: "Tom, idioma e contexto moldam cada decisão entre fronteiras e fusos horários." },
-      { k: "III", t: "A cultura modela o desempenho", d: "O que as equipes toleram, repetem e recompensam vira o sistema operacional do negócio." },
-      { k: "IV", t: "Respeito é um sistema de negócios", d: "Desenhado com propósito, a gentileza compõe-se em confiança, retenção e experiência do cliente." },
+      {
+        k: "I",
+        t: "Times globais são diversos",
+        d: "O talento internacional traz perspectiva — e uma complexidade que precisa ser conduzida com intenção.",
+      },
+      {
+        k: "II",
+        t: "A comunicação é frágil",
+        d: "Tom, idioma e contexto moldam cada decisão entre fronteiras e fusos horários.",
+      },
+      {
+        k: "III",
+        t: "A cultura modela o desempenho",
+        d: "O que as equipes toleram, repetem e recompensam vira o sistema operacional do negócio.",
+      },
+      {
+        k: "IV",
+        t: "Respeito é um sistema de negócios",
+        d: "Desenhado com propósito, a gentileza compõe-se em confiança, retenção e experiência do cliente.",
+      },
     ],
   },
 } as const;

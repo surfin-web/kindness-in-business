@@ -39,8 +39,7 @@ const HEADERS: Record<string, string> = {
 export const Route = createFileRoute("/api/health")({
   server: {
     handlers: {
-      GET: async () =>
-        new Response(JSON.stringify(buildBody()), { status: 200, headers: HEADERS }),
+      GET: async () => new Response(JSON.stringify(buildBody()), { status: 200, headers: HEADERS }),
       // HEAD is what most uptime monitors use because it skips the body
       // download. Mirror the GET headers but return no body.
       HEAD: async () => new Response(null, { status: 200, headers: HEADERS }),

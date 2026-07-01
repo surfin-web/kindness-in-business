@@ -21,7 +21,6 @@ function devTransformErrorLogger(): Plugin {
     apply: "serve",
     configureServer(server) {
       const log = (label: string, payload: Record<string, unknown>) => {
-        // eslint-disable-next-line no-console
         console.error(
           `\n\u001b[31m[vite:transform-error]\u001b[0m ${label}\n` +
             Object.entries(payload)
@@ -38,7 +37,9 @@ function devTransformErrorLogger(): Plugin {
         if (!/\.(t|j)sx?($|\?)|\.css($|\?)/.test(url)) return next();
 
         const orig = res.end.bind(res);
-        (res as unknown as { end: (...a: unknown[]) => unknown }).end = function patched(...args: unknown[]) {
+        (res as unknown as { end: (...a: unknown[]) => unknown }).end = function patched(
+          ...args: unknown[]
+        ) {
           if (res.statusCode === 500) {
             log("500 while transforming module", {
               method: req.method,

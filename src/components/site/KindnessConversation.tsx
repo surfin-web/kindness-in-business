@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Mail, MessageCircle } from "lucide-react";
-import { EMAIL_HREF, WHATSAPP_URL, track } from "@/lib/analytics";
-import { useLocale } from "@/i18n/context";
+import { EMAIL_HREF, WHATSAPP_URL, getValidatedUtmParams, track } from "@/lib/analytics";
+import { useLocale, useLocalizedPath } from "@/i18n/context";
 
 type PathKey = "cultural" | "interpersonal" | "individual" | "customer";
 const PATH_KEYS: readonly PathKey[] = ["cultural", "interpersonal", "individual", "customer"];
@@ -37,6 +38,11 @@ const COPY = {
       "Thank you. A structured reflection will be sent to you privately. In the meantime, your reflections above are yours to keep.",
     writeUsLink: "Or write to us directly",
     errorEmail: "Please enter a valid email address.",
+    errorConsent: "Please confirm consent before submitting.",
+    errorSubmit: "We could not send your request. Please try again or email us directly.",
+    consentBefore: "I consent to being contacted about this reflection in line with the ",
+    consentPrivacy: "Privacy Policy",
+    consentAfter: ". I will not share sensitive documents here.",
     paths: {
       cultural: {
         label: "Cultural Sensitivity",
@@ -60,7 +66,8 @@ const COPY = {
       },
       individual: {
         label: "Individual Performance",
-        intro: "Performance is a function of clarity, energy and meaning. Three reflections to start:",
+        intro:
+          "Performance is a function of clarity, energy and meaning. Three reflections to start:",
         points: [
           "Name the single outcome you are accountable for this quarter — and the one decision only you can make.",
           "Map where your time goes against where your highest contribution lives. Where is the gap?",
@@ -69,7 +76,8 @@ const COPY = {
       },
       customer: {
         label: "Customer Experience",
-        intro: "Customer experience is the visible expression of internal culture. Three reflections:",
+        intro:
+          "Customer experience is the visible expression of internal culture. Three reflections:",
         points: [
           "Walk one full customer journey as a stranger would. Where does the experience lose its dignity?",
           "Identify the front-line moments where staff are asked to be kind without authority — and remove that gap.",
@@ -106,6 +114,11 @@ const COPY = {
       "Obrigado. Uma reflexão estruturada será enviada a você de forma privada. Enquanto isso, as reflexões acima são suas para guardar.",
     writeUsLink: "Ou escreva-nos diretamente",
     errorEmail: "Por favor, digite um e-mail válido.",
+    errorConsent: "Confirme o consentimento antes de enviar.",
+    errorSubmit: "Não foi possível enviar seu pedido. Tente novamente ou escreva-nos diretamente.",
+    consentBefore: "Eu concordo em ser contatado sobre esta reflexão conforme a ",
+    consentPrivacy: "Política de Privacidade",
+    consentAfter: ". Não compartilharei documentos sensíveis aqui.",
     paths: {
       cultural: {
         label: "Sensibilidade Cultural",
@@ -149,13 +162,23 @@ const COPY = {
   },
 } as const;
 
-export function KindnessConversation() {
+export function KindnessConversation({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const [pathKey, setPathKey] = useState<PathKey | null>(null);
+  const HeadingTag = headingLevel;
   const [started, setStarted] = useState(false);
   const [email, setEmail] = useState("");
+  const [consentContact, setConsentContact] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [utm, setUtm] = useState<Record<string, string>>({});
   const t = COPY[useLocale()];
+  const privacyPath = useLocalizedPath("/privacy-policy");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setUtm(getValidatedUtmParams());
+  }, []);
 
   const handlePath = (p: PathKey) => {
     if (!started) {
@@ -172,19 +195,50 @@ export function KindnessConversation() {
 
   const reflection = useMemo(() => (pathKey ? t.paths[pathKey] : null), [pathKey, t]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setError(t.errorEmail);
       return;
     }
+    if (!consentContact) {
+      setError(t.errorConsent);
+      return;
+    }
     setError(null);
     const enLabel = pathKey ? COPY.en.paths[pathKey].label : null;
     track("guided_reflection_requested", { path: enLabel });
-    track("conversation_lead_submitted", { path: enLabel, email: trimmed });
-    // TODO: POST to /api/lead once Lovable Cloud / CRM is connected.
-    setSubmitted(true);
+    track("conversation_lead_submitted", { path: enLabel });
+
+    setSubmitting(true);
+    const payload = {
+      firstName: "",
+      lastName: "",
+      email: trimmed,
+      message: `The Kindness Conversation — reflection path: ${enLabel ?? "general"}. Please send the structured reflection privately.`,
+      consent: true as const,
+      marketingConsent: false,
+      source: "kindness_conversation" as const,
+      reflectionPath: enLabel ?? undefined,
+      utm,
+      ts: new Date().toISOString(),
+    };
+
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      });
+      if (!res.ok) throw new Error("lead_failed");
+      setSubmitted(true);
+    } catch {
+      setError(t.errorSubmit);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -196,7 +250,9 @@ export function KindnessConversation() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <div className="lg:col-span-5">
           <span className="eyebrow text-brass-soft">{t.eyebrow}</span>
-          <h2 className="mt-5 font-serif text-4xl leading-tight lg:text-5xl">{t.heading}</h2>
+          <HeadingTag className="mt-5 font-serif text-4xl leading-tight lg:text-5xl">
+            {t.heading}
+          </HeadingTag>
           <p className="mt-6 text-base leading-relaxed text-ivory/75 lg:text-lg">{t.intro1}</p>
           <p className="mt-5 text-base leading-relaxed text-ivory/70">{t.intro2}</p>
           <p className="mt-6 text-xs text-ivory/55 leading-relaxed border-l border-brass/40 pl-4">
@@ -230,7 +286,7 @@ export function KindnessConversation() {
                     <button
                       key={key}
                       onClick={() => handlePath(key)}
-                      className={`text-xs px-3.5 py-2 border transition-colors ${
+                      className={`text-xs px-3.5 py-2 border transition-colors text-left max-w-full break-words min-h-10 ${
                         pathKey === key
                           ? "bg-navy-deep text-ivory border-navy-deep"
                           : "border-border hover:border-brass hover:text-navy-deep"
@@ -263,6 +319,25 @@ export function KindnessConversation() {
                   {!submitted ? (
                     <form onSubmit={handleSubmit} className="border-t border-border pt-5">
                       <p className="text-sm text-charcoal/80">{t.leaveEmailPrompt}</p>
+                      <label className="mt-3 flex items-start gap-3 text-xs text-charcoal/75">
+                        <input
+                          type="checkbox"
+                          required
+                          checked={consentContact}
+                          onChange={(e) => setConsentContact(e.target.checked)}
+                          className="mt-1 h-4 w-4 accent-brass"
+                        />
+                        <span>
+                          {t.consentBefore}
+                          <Link
+                            to={privacyPath as never}
+                            className="underline decoration-brass underline-offset-2"
+                          >
+                            {t.consentPrivacy}
+                          </Link>
+                          {t.consentAfter}
+                        </span>
+                      </label>
                       <div className="mt-3 flex flex-col sm:flex-row gap-2">
                         <input
                           type="email"
@@ -276,9 +351,10 @@ export function KindnessConversation() {
                         />
                         <button
                           type="submit"
-                          className="bg-navy-deep px-5 py-3 text-sm text-ivory hover:bg-charcoal transition-colors"
+                          disabled={submitting}
+                          className="bg-navy-deep px-5 py-3 text-sm text-ivory hover:bg-charcoal transition-colors disabled:opacity-60"
                         >
-                          {t.submitButton}
+                          {submitting ? "…" : t.submitButton}
                         </button>
                         <a
                           href={WHATSAPP_URL}
@@ -299,9 +375,7 @@ export function KindnessConversation() {
                       <p className="text-sm text-charcoal/85">{t.successMessage}</p>
                       <a
                         href={EMAIL_HREF}
-                        onClick={() =>
-                          track("email_click", { location: "kindness_conversation" })
-                        }
+                        onClick={() => track("email_click", { location: "kindness_conversation" })}
                         className="mt-3 inline-flex items-center gap-2 text-sm text-brass hover:text-navy-deep"
                       >
                         <Mail className="h-4 w-4" /> {t.writeUsLink}
@@ -318,13 +392,7 @@ export function KindnessConversation() {
   );
 }
 
-function Bubble({
-  role,
-  children,
-}: {
-  role: "guide" | "visitor";
-  children: React.ReactNode;
-}) {
+function Bubble({ role, children }: { role: "guide" | "visitor"; children: React.ReactNode }) {
   if (role === "guide") {
     return (
       <div className="flex gap-3">

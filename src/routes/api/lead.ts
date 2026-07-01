@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import nodemailer from "nodemailer";
 import { z } from "zod";
 import { logRouteError } from "@/lib/structured-logging";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { sanitizeText } from "@/lib/sanitize";
 
 // Inbox the contact form submissions should reach.
 const LEAD_INBOX = "kindness@kindnessinbusiness.co.uk";
@@ -13,6 +15,8 @@ type LeadPayload = {
   message: string;
   utm: Record<string, string | undefined>;
   ts?: string;
+  source?: "contact" | "kindness_conversation";
+  reflectionPath?: string;
 };
 
 // Sends the lead as an email via SMTP (configured through env vars, see
@@ -38,7 +42,8 @@ async function sendLeadEmail(payload: LeadPayload, requestId: string): Promise<b
     auth: { user, pass },
   });
 
-  const name = [payload.firstName, payload.lastName].filter(Boolean).join(" ").trim() || "(no name)";
+  const name =
+    [payload.firstName, payload.lastName].filter(Boolean).join(" ").trim() || "(no name)";
   const submittedAt = payload.ts ?? new Date().toISOString();
   const utmEntries = Object.entries(payload.utm).filter(([, v]) => Boolean(v));
   const utmText = utmEntries.length
@@ -50,10 +55,15 @@ async function sendLeadEmail(payload: LeadPayload, requestId: string): Promise<b
     from: `"Kindness in Business" <${user}>`,
     to,
     replyTo: payload.email,
-    subject: `New website enquiry — ${name}`,
+    subject:
+      payload.source === "kindness_conversation"
+        ? `Kindness Conversation reflection — ${payload.reflectionPath ?? "general"}`
+        : `New website enquiry — ${name}`,
     text: [
       `Name: ${name}`,
       `Email: ${payload.email}`,
+      payload.source === "kindness_conversation" ? `Source: Kindness Conversation` : null,
+      payload.reflectionPath ? `Reflection path: ${payload.reflectionPath}` : null,
       "",
       "Message:",
       payload.message,
@@ -85,8 +95,7 @@ async function sendLeadEmail(payload: LeadPayload, requestId: string): Promise<b
       "London · kindness@kindnessinbusiness.co.uk",
     ].join("\n");
 
-    const esc = (s: string) =>
-      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const replyHtml = `
 <div style="font-family:Georgia,'Times New Roman',serif;color:#1a2238;line-height:1.6;max-width:560px;margin:0 auto;padding:8px 4px">
   <p style="font-size:18px;margin:0 0 16px">Dear ${esc(firstName)},</p>
@@ -106,7 +115,7 @@ async function sendLeadEmail(payload: LeadPayload, requestId: string): Promise<b
       text: replyText,
       html: replyHtml,
     });
-    console.log(`[api/lead] [${requestId}] auto-reply sent to ${payload.email}`);
+    console.log(`[api/lead] [${requestId}] auto-reply sent`);
   } catch (replyError) {
     console.error(`[api/lead] [${requestId}] auto-reply failed`, replyError);
   }
@@ -114,7 +123,11 @@ async function sendLeadEmail(payload: LeadPayload, requestId: string): Promise<b
   return true;
 }
 
-const utmValue = z.string().min(1).max(120).regex(/^[a-zA-Z0-9 _./:+-]+$/);
+const utmValue = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[a-zA-Z0-9 _./:+-]+$/);
 
 const LeadSchema = z.object({
   firstName: z.string().trim().max(80).optional().default(""),
@@ -122,6 +135,8 @@ const LeadSchema = z.object({
   email: z.string().trim().email().max(254),
   message: z.string().trim().min(10).max(4000),
   consent: z.literal(true),
+  marketingConsent: z.boolean().optional().default(false),
+  company_website: z.string().max(200).optional().default(""),
   utm: z
     .object({
       utm_source: utmValue.optional(),
@@ -134,6 +149,8 @@ const LeadSchema = z.object({
     .optional()
     .default({}),
   ts: z.string().datetime().optional(),
+  source: z.enum(["contact", "kindness_conversation"]).optional().default("contact"),
+  reflectionPath: z.string().trim().max(120).optional(),
 });
 
 export const Route = createFileRoute("/api/lead")({
@@ -141,12 +158,36 @@ export const Route = createFileRoute("/api/lead")({
     handlers: {
       POST: async ({ request }: { request: Request }) => {
         const requestId = Math.random().toString(36).substring(7);
+        const ip = getClientIp(request);
+        const rate = checkRateLimit(`lead:${ip}`, { limit: 8, windowMs: 60_000 });
+        if (!rate.allowed) {
+          return Response.json(
+            { ok: false, error: "Too many requests", requestId },
+            {
+              status: 429,
+              headers: {
+                "X-Request-ID": requestId,
+                "Retry-After": String(rate.retryAfterSec ?? 60),
+              },
+            },
+          );
+        }
         try {
-          const payload = LeadSchema.parse(await request.json());
+          const raw = await request.json();
+          const payload = LeadSchema.parse({
+            ...raw,
+            firstName: sanitizeText(String(raw?.firstName ?? ""), 80),
+            lastName: sanitizeText(String(raw?.lastName ?? ""), 80),
+            message: sanitizeText(String(raw?.message ?? ""), 4000),
+          });
+          if (payload.company_website.trim()) {
+            return Response.json({ ok: true, requestId, spam: true });
+          }
           console.log(`[api/lead] [${requestId}] lead routed to ${LEAD_INBOX}`, {
             hasName: Boolean(payload.firstName || payload.lastName),
             messageLength: payload.message.length,
             utmKeys: Object.keys(payload.utm),
+            marketingConsent: payload.marketingConsent,
             ts: payload.ts ?? new Date().toISOString(),
           });
 
@@ -155,7 +196,8 @@ export const Route = createFileRoute("/api/lead")({
           let emailSent = false;
           try {
             emailSent = await sendLeadEmail(payload, requestId);
-            if (emailSent) console.log(`[api/lead] [${requestId}] email delivered to ${LEAD_INBOX}`);
+            if (emailSent)
+              console.log(`[api/lead] [${requestId}] email delivered to ${LEAD_INBOX}`);
           } catch (mailError) {
             console.error(`[api/lead] [${requestId}] email delivery failed`, mailError);
           }

@@ -1,15 +1,21 @@
+import { lazy, Suspense } from "react";
 import { Header } from "./Header";
 import { Hero } from "./Hero";
-import { ExecutiveTension } from "./ExecutiveTension";
-import { Pillars } from "./Pillars";
+import { TrustOperational } from "./TrustOperational";
 import { AboutSection } from "./AboutSection";
+import { AdvisorySection } from "./AdvisorySection";
+import { DigitalTrustContent } from "./DigitalTrustContent";
+import { PartnerProgrammeSection } from "./PartnerProgrammeSection";
 import { ExperienceSection } from "./ExperienceSection";
-import { Principles } from "./Principles";
-import { KindnessConversation } from "./KindnessConversation";
-import { ContactForm } from "./ContactForm";
 import { Footer } from "./Footer";
 import { StickyMobileCTA } from "./StickyMobileCTA";
 import { CookieBanner } from "./CookieBanner";
+import { AnalyticsConsentLoader } from "./AnalyticsConsentLoader";
+
+const KindnessConversation = lazy(() =>
+  import("./KindnessConversation").then((m) => ({ default: m.KindnessConversation })),
+);
+const ContactForm = lazy(() => import("./ContactForm").then((m) => ({ default: m.ContactForm })));
 
 /**
  * Locale-agnostic homepage body. The route file wraps this with a
@@ -20,19 +26,25 @@ export function HomepageContent() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-background" id="main-content">
+      <main className="min-h-screen bg-background main-with-sticky-cta" id="main-content">
         <Hero />
-        <ExecutiveTension />
-        <Pillars />
+        <TrustOperational />
         <AboutSection />
+        <AdvisorySection />
+        <DigitalTrustContent variant="teaser" />
+        <PartnerProgrammeSection />
         <ExperienceSection />
-        <Principles />
-        <KindnessConversation />
-        <ContactForm />
+        <Suspense fallback={null}>
+          <KindnessConversation />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ContactForm />
+        </Suspense>
       </main>
       <Footer />
       <StickyMobileCTA />
       <CookieBanner />
+      <AnalyticsConsentLoader />
     </>
   );
 }

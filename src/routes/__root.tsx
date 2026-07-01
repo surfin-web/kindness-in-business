@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -6,13 +7,14 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { Home, Map } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { ErrorState } from "@/components/ErrorState";
 import { PendingState } from "@/components/PendingState";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
+import { OG_IMAGE, PAGE_META, SITE_ORIGIN } from "@/lib/seo";
+import { getGoogleSiteVerificationMeta } from "@/lib/analytics";
 
 function NotFoundComponent() {
   return (
@@ -24,7 +26,7 @@ function NotFoundComponent() {
           The path you are seeking does not exist. It may have moved or been retired.
         </p>
       </div>
-      
+
       <div className="flex flex-col gap-3 sm:flex-row">
         <Link
           to="/"
@@ -41,7 +43,7 @@ function NotFoundComponent() {
           View Sitemap
         </Link>
       </div>
-      
+
       <div className="mt-16">
         <span className="brass-rule mb-4"></span>
         <p className="text-xs eyebrow italic">Kindness in Business Consulting</p>
@@ -51,39 +53,44 @@ function NotFoundComponent() {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kindness in Business Consulting — Executive Culture, Communication & Performance" },
-      { name: "description", content: "Executive guidance for culture, communication and performance in international business. Based in London. Kindness as a business capability." },
-      { name: "author", content: "Kindness in Business Consulting" },
-      { property: "og:title", content: "Kindness in Business Consulting — Executive Culture, Communication & Performance" },
-      { property: "og:description", content: "Executive guidance for culture, communication and performance in international business. Based in London. Kindness as a business capability." },
-      { property: "og:type", content: "website" },
-      { property: "og:locale", content: "en_GB" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#1a2238" },
-      { name: "twitter:title", content: "Kindness in Business Consulting — Executive Culture, Communication & Performance" },
-      { name: "twitter:description", content: "Executive guidance for culture, communication and performance in international business. Based in London. Kindness as a business capability." },
-      { property: "og:image", content: "https://kindnessinbusiness.co.uk/og-image.jpg" },
-      { name: "twitter:image", content: "https://kindnessinbusiness.co.uk/og-image.jpg" },
-    ],
-    links: [
-      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
-      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
-      { rel: "manifest", href: "/site.webmanifest" },
-      { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap",
-      },
-    ],
-  }),
+  head: () => {
+    const verification = getGoogleSiteVerificationMeta();
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: PAGE_META.home.title },
+        { name: "description", content: PAGE_META.home.description },
+        { name: "author", content: "Kindness in Business Consulting Ltd" },
+        { property: "og:title", content: PAGE_META.home.title },
+        { property: "og:description", content: PAGE_META.home.description },
+        { property: "og:type", content: "website" },
+        { property: "og:locale", content: "en_GB" },
+        { property: "og:url", content: `${SITE_ORIGIN}/` },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "theme-color", content: "#1a2238" },
+        { name: "twitter:title", content: PAGE_META.home.title },
+        { name: "twitter:description", content: PAGE_META.home.description },
+        { property: "og:image", content: OG_IMAGE },
+        { name: "twitter:image", content: OG_IMAGE },
+        ...(verification ? [verification] : []),
+      ],
+      links: [
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+        { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/site.webmanifest" },
+        { rel: "stylesheet", href: appCss },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap",
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

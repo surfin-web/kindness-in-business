@@ -4,9 +4,10 @@ import hero1600 from "@/assets/hero-conversation-1600.jpg?url";
 import hero720w from "@/assets/hero-conversation-720.webp?url";
 import hero1080w from "@/assets/hero-conversation-1080.webp?url";
 import hero1600w from "@/assets/hero-conversation-1600.webp?url";
+import { Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { WHATSAPP_URL, track, trackContactCtaClick } from "@/lib/analytics";
-import { useLocale } from "@/i18n/context";
+import { localizedPath, useLocale } from "@/i18n/context";
 
 const HERO_WEBP_SRCSET = `${hero720w} 720w, ${hero1080w} 1080w, ${hero1600w} 1600w`;
 const HERO_JPG_SRCSET = `${hero720} 720w, ${hero1080} 1080w, ${hero1600} 1600w`;
@@ -15,36 +16,33 @@ const HERO_SIZES = "(min-width: 1024px) 42vw, 100vw";
 const COPY = {
   en: {
     eyebrow: "Kindness in Business — London",
-    titleLine1: "Promoting Kindness",
-    titleLine2: "in Business",
-    leadIn: "Building a Culture of Respect and Understanding.",
-    leadBody:
-      "Executive guidance for culture, communication and performance in international business.",
-    ctaPrimary: "Request a confidential conversation",
-    ctaWhatsapp: "Continue on WhatsApp",
-    note: "A new guided conversation about kindness in business is about to begin",
+    title: "Business trust for a cross-border world.",
+    subtitle:
+      "Kindness in Business helps international professionals and companies build trust across cultures, documents and digital operations.",
+    ctaPrimary: "Book a confidential conversation",
+    ctaPartner: "Explore the Partner Programme",
     imageAlt:
       "Two business professionals in attentive conversation in a refined London office, golden hour light through tall windows with classical English architecture beyond",
-    pullquote: '"Kindness is an executive capability, not a soft idea."',
+    pullquote: '"Trust is not only a human value. It is a business system."',
   },
   pt: {
     eyebrow: "Kindness in Business — Londres",
-    titleLine1: "Promovendo a Gentileza",
-    titleLine2: "nos Negócios",
-    leadIn: "Construindo uma cultura de respeito e compreensão.",
-    leadBody:
-      "Consultoria executiva para cultura, comunicação e desempenho em negócios internacionais.",
-    ctaPrimary: "Solicitar uma conversa confidencial",
-    ctaWhatsapp: "Continuar pelo WhatsApp",
-    note: "Está prestes a começar uma nova conversa guiada sobre gentileza nos negócios",
+    title: "Confiança nos negócios para um mundo transfronteiriço.",
+    subtitle:
+      "A Kindness in Business ajuda profissionais e empresas internacionais a construir confiança entre culturas, documentos e operações digitais.",
+    ctaPrimary: "Agendar uma conversa confidencial",
+    ctaPartner: "Conhecer o Programa de Parceiros",
     imageAlt:
       "Dois profissionais em uma conversa atenta num escritório refinado em Londres, com a luz quente do fim de tarde entrando pelas janelas altas com vista para a arquitetura clássica inglesa",
-    pullquote: '"Gentileza é uma capacidade executiva — não uma ideia suave."',
+    pullquote: '"Confiança não é apenas um valor humano. É um sistema de negócios."',
   },
 } as const;
 
 export function Hero() {
-  const t = COPY[useLocale()];
+  const locale = useLocale();
+  const t = COPY[locale];
+  const partnerHref = localizedPath("/partner-programme", locale);
+  const contactHref = localizedPath("/contact", locale);
   return (
     <section id="top" className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
@@ -52,38 +50,36 @@ export function Hero() {
           <span className="eyebrow">{t.eyebrow}</span>
           <span className="brass-rule ml-3 mb-1 align-middle" aria-hidden />
 
-          <h1 className="mt-6 font-serif text-5xl leading-[1.04] text-navy-deep sm:text-6xl lg:text-7xl">
-            {t.titleLine1}
-            <br />
-            <span className="italic text-charcoal">{t.titleLine2}</span>
+          <h1 className="mt-6 font-serif text-4xl leading-[1.08] text-foreground sm:text-5xl lg:text-6xl">
+            {t.title}
           </h1>
 
-          <p className="mt-6 max-w-xl text-lg text-charcoal/80 lg:text-xl">{t.leadIn}</p>
-          <p className="mt-4 max-w-xl text-base text-muted-foreground">{t.leadBody}</p>
+          <p className="mt-6 max-w-xl text-lg text-muted-foreground lg:text-xl">{t.subtitle}</p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <a
-              href="#contact"
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link
+              to={contactHref as never}
               onClick={() => trackContactCtaClick("hero")}
-              className="inline-flex items-center bg-navy-deep px-7 py-3.5 text-sm tracking-wide text-ivory hover:bg-charcoal transition-colors"
+              className="inline-flex items-center bg-foreground px-7 py-3.5 text-sm tracking-wide text-background hover:bg-brass hover:text-charcoal transition-colors min-h-11"
             >
               {t.ctaPrimary}
-            </a>
+            </Link>
+            <Link
+              to={partnerHref as never}
+              className="inline-flex items-center border border-border px-7 py-3.5 text-sm text-foreground hover:border-brass hover:text-brass transition-colors min-h-11"
+            >
+              {t.ctaPartner}
+            </Link>
             <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("whatsapp_click", { location: "hero" })}
-              className="inline-flex items-center gap-2 border border-navy-deep/40 px-7 py-3.5 text-sm text-navy-deep hover:border-navy-deep hover:bg-navy-deep hover:text-ivory transition-colors"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground underline decoration-brass/50 underline-offset-4 hover:text-brass transition-colors min-h-11"
             >
-              <MessageCircle className="h-4 w-4" /> {t.ctaWhatsapp}
+              <MessageCircle className="h-4 w-4" /> WhatsApp
             </a>
           </div>
-
-          <p className="mt-10 flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            <span className="h-px w-6 bg-brass" aria-hidden />
-            {t.note}
-          </p>
         </div>
 
         <div className="lg:col-span-5 relative fade-up">
@@ -104,8 +100,10 @@ export function Hero() {
               />
             </picture>
           </div>
-          <div className="absolute -bottom-6 -left-6 hidden lg:block max-w-[220px] bg-ivory p-5 border border-border shadow-[0_20px_50px_-30px_rgba(0,0,0,0.35)]">
-            <p className="font-serif text-base italic text-navy-deep leading-snug">{t.pullquote}</p>
+          <div className="absolute -bottom-6 -left-6 hidden lg:block max-w-[240px] bg-card p-5 border border-border shadow-[0_20px_50px_-30px_rgba(0,0,0,0.5)]">
+            <p className="font-serif text-base italic text-foreground leading-snug">
+              {t.pullquote}
+            </p>
             <span className="brass-rule mt-3" aria-hidden />
           </div>
         </div>

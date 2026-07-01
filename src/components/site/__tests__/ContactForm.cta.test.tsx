@@ -2,17 +2,20 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ContactForm } from "../ContactForm";
-import {
-  EMAIL,
-  EMAIL_HREF,
-  PHONE_HREF,
-  WHATSAPP_URL,
-} from "@/lib/analytics";
+import { EMAIL, EMAIL_HREF, PHONE_HREF, WHATSAPP_URL } from "@/lib/analytics";
 
-// Accept marketing consent so analytics fire immediately.
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("kib_consent_v1", "accepted");
+  localStorage.setItem(
+    "kib_consent_v2",
+    JSON.stringify({
+      version: 2,
+      essential: true,
+      analytics: true,
+      marketing: true,
+      updatedAt: new Date().toISOString(),
+    }),
+  );
   (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
 });
 

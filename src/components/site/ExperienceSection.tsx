@@ -12,11 +12,6 @@ import xeroxLogo from "@/assets/clients/xerox.svg?url";
 import deloitteLogo from "@/assets/clients/deloitte.svg?url";
 import prudentialLogo from "@/assets/clients/prudential.svg?url";
 
-// Curated subset of organizations Cláudio Pelizari has advised across his
-// consulting career, sourced from his LeaderShape Global faculty profile.
-// SVG logos pulled from Wikimedia Commons (free) and the Wikipedia article
-// pages — rendered monochrome via CSS filter so the wall reads as one
-// editorial composition regardless of each brand's native palette.
 const CLIENTS = [
   { name: "Petrobras", logo: petrobrasLogo },
   { name: "HSBC", logo: hsbcLogo },
@@ -34,18 +29,18 @@ const CLIENTS = [
 
 const COPY = {
   en: {
-    eyebrow: "Trusted by",
-    heading: "Leadership teams across industry.",
-    aria: "A selection of organizations advised",
+    eyebrow: "Experience",
+    heading: "Experience across global organisations.",
+    aria: "Organisations connected to executive development work",
     caption:
-      "A selection of organizations Cláudio Pelizari has advised over 25+ years of work on leadership, culture and communication, in Brazil and internationally.",
+      "A selection of organisations connected to Cláudio Pelizari's 25+ years of work with leadership, culture, communication and executive development in Brazil and internationally.",
   },
   pt: {
-    eyebrow: "Confiado por",
-    heading: "Times de liderança em diversos setores.",
-    aria: "Uma seleção de organizações assessoradas",
+    eyebrow: "Experiência",
+    heading: "Experiência em organizações globais.",
+    aria: "Organizações ligadas ao trabalho em desenvolvimento executivo",
     caption:
-      "Uma seleção de organizações que Cláudio Pelizari assessorou em mais de 25 anos de trabalho em liderança, cultura e comunicação, no Brasil e no exterior.",
+      "Uma seleção de organizações ligadas aos mais de 25 anos de trabalho de Cláudio Pelizari em liderança, cultura, comunicação e desenvolvimento executivo no Brasil e internacionalmente.",
   },
 } as const;
 
@@ -62,7 +57,7 @@ export function ExperienceSection() {
           <span className="eyebrow">{t.eyebrow}</span>
           <h2
             id="experience-heading"
-            className="mt-4 font-serif text-3xl leading-tight text-navy-deep lg:text-4xl"
+            className="mt-4 font-serif text-3xl leading-tight text-foreground lg:text-4xl"
           >
             {t.heading}
           </h2>
@@ -80,7 +75,7 @@ export function ExperienceSection() {
                 alt={name}
                 loading="lazy"
                 decoding="async"
-                className="h-9 w-auto max-w-[140px] object-contain opacity-60 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0 lg:h-10"
+                className="h-9 w-auto max-w-[140px] object-contain opacity-50 brightness-200 grayscale transition-all duration-300 hover:opacity-90 lg:h-10"
               />
             </li>
           ))}

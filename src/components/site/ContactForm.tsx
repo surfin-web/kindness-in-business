@@ -12,6 +12,8 @@ import {
   track,
 } from "@/lib/analytics";
 import { useLocale, useLocalizedPath } from "@/i18n/context";
+import { WhoHowWhySection } from "@/components/geo/WhoHowWhySection";
+import { WHO_HOW_WHY } from "@/content/geo/high-intent-pages";
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
@@ -27,15 +29,17 @@ const COPY = {
     fieldEmail: "Your email",
     fieldMessage: "Message",
     honeypotLabel: "Company website",
-    consentBefore: "I consent to being contacted in line with the ",
-    consentPrivacy: "Privacy",
-    consentMid: " and ",
-    consentCookie: "Cookie",
-    consentAfter: " policies. My details will be handled with discretion.",
+    consentOperationalBefore:
+      "I consent to Kindness in Business contacting me about this enquiry in line with the ",
+    consentOperationalPrivacy: "Privacy Policy",
+    consentOperationalAfter: ".",
+    consentMarketing:
+      "I would also like to receive occasional updates about partner paths and Kindness programmes (optional).",
     submitIdle: "Submit",
     submitSending: "Sending…",
     thankYouTitle: "Thank you.",
-    thankYouBody: "Your message has been received. We will respond personally within one business day.",
+    thankYouBody:
+      "Your message has been received. We will respond personally within one business day.",
     errorEmail: "Please enter a valid email address.",
     errorEmailLong: "That email looks too long.",
     errorMessageShort: "Please share a little more about how we can help.",
@@ -54,11 +58,12 @@ const COPY = {
     fieldEmail: "Seu e-mail",
     fieldMessage: "Mensagem",
     honeypotLabel: "Site da empresa",
-    consentBefore: "Eu concordo em ser contatado de acordo com as políticas de ",
-    consentPrivacy: "Privacidade",
-    consentMid: " e ",
-    consentCookie: "Cookies",
-    consentAfter: ". Meus dados serão tratados com discrição.",
+    consentOperationalBefore:
+      "Eu concordo que a Kindness in Business entre em contato sobre esta consulta conforme a ",
+    consentOperationalPrivacy: "Política de Privacidade",
+    consentOperationalAfter: ".",
+    consentMarketing:
+      "Também gostaria de receber atualizações ocasionais sobre caminhos de parceiros e programas Kindness (opcional).",
     submitIdle: "Enviar",
     submitSending: "Enviando…",
     thankYouTitle: "Obrigado.",
@@ -112,25 +117,29 @@ function validate(state: FormState, loadedAt: number, t: Errors): string | null 
   return null;
 }
 
-export function ContactForm() {
+export function ContactForm({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const [utm, setUtm] = useState<Record<string, string>>({});
+  const HeadingTag = headingLevel;
   const [sent, setSent] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const [consentContact, setConsentContact] = useState(false);
+  const [consentMarketing, setConsentMarketing] = useState(false);
   const [state, setState] = useState<FormState>(INITIAL);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const loadedAt = useMemo(() => Date.now(), []);
-  const t = COPY[useLocale()];
-  const privacyPath = useLocalizedPath("/privacy");
-  const cookiesPath = useLocalizedPath("/cookies");
+  const locale = useLocale();
+  const t = COPY[locale];
+  const privacyPath = useLocalizedPath("/privacy-policy");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     setUtm(getValidatedUtmParams());
   }, []);
 
-  const set = useCallback(<K extends keyof FormState>(k: K, v: FormState[K]) =>
-    setState((s) => ({ ...s, [k]: v })), []);
+  const set = useCallback(
+    <K extends keyof FormState>(k: K, v: FormState[K]) => setState((s) => ({ ...s, [k]: v })),
+    [],
+  );
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -153,12 +162,13 @@ export function ContactForm() {
       lastName: state.lastName.trim(),
       email: state.email.trim(),
       message: state.message.trim(),
-      consent,
+      consent: true as const,
+      marketingConsent: consentMarketing,
       utm,
       ts: new Date().toISOString(),
     };
 
-    track("lead_form_submit", { email: payload.email, ...utm });
+    track("lead_form_submit", { source: "contact_form", ...utm });
 
     // Best-effort POST to /api/lead — server logs & validates the submission.
     try {
@@ -169,10 +179,10 @@ export function ContactForm() {
         keepalive: true,
       });
     } catch {
-      // Swallow — mailto fallback below guarantees delivery to the inbox.
+      // Swallow — mailto fallback below still reaches the inbox if the API is down.
     }
 
-    // Guaranteed delivery path: open the user's mail client pre-filled
+    // Fallback path: open the user's mail client pre-filled
     // for kindness@kindnessinbusiness.co.uk so the message reaches the inbox
     // even if the server endpoint is unavailable.
     if (typeof window !== "undefined") {
@@ -200,27 +210,27 @@ export function ContactForm() {
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-20">
           <div className="lg:col-span-5">
             <span className="eyebrow">{t.eyebrow}</span>
-            <h2 className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl">
+            <HeadingTag className="mt-5 font-serif text-4xl leading-tight text-foreground lg:text-5xl">
               {t.headingLine1}
               <br />
-              <span className="italic text-charcoal">{t.headingLine2}</span>
-            </h2>
+              <span className="italic text-muted-foreground">{t.headingLine2}</span>
+            </HeadingTag>
             <span className="brass-rule mt-6 block" aria-hidden />
 
-            <ul className="mt-10 space-y-6 text-sm text-charcoal/85">
+            <ul className="mt-10 space-y-6 text-sm text-muted-foreground">
               <li className="flex items-start gap-4">
                 <Mail className="h-4 w-4 mt-1 text-brass" aria-hidden />
                 <a
                   href={EMAIL_HREF}
                   onClick={() => track("email_click", { location: "contact" })}
-                  className="hover:text-navy-deep"
+                  className="hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                 >
                   {EMAIL}
                 </a>
               </li>
               <li className="flex items-start gap-4">
                 <Phone className="h-4 w-4 mt-1 text-brass" aria-hidden />
-                <a href={PHONE_HREF} className="hover:text-navy-deep">
+                <a href={PHONE_HREF} className="hover:text-brass transition-colors">
                   {PHONE_DISPLAY}
                 </a>
               </li>
@@ -238,7 +248,7 @@ export function ContactForm() {
               <a
                 href={EMAIL_HREF}
                 onClick={() => track("email_click", { location: "contact_cta" })}
-                className="inline-flex items-center gap-2 bg-navy-deep px-5 py-3 text-sm text-ivory hover:bg-charcoal transition-colors"
+                className="inline-flex items-center gap-2 bg-foreground px-5 py-3 text-sm text-background hover:bg-brass hover:text-charcoal transition-colors min-h-11"
               >
                 <Mail className="h-4 w-4" /> {t.emailUs}
               </a>
@@ -247,7 +257,7 @@ export function ContactForm() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("whatsapp_click", { location: "contact_cta" })}
-                className="inline-flex items-center gap-2 border border-navy-deep/40 px-5 py-3 text-sm text-navy-deep hover:bg-navy-deep hover:text-ivory transition-colors"
+                className="inline-flex items-center gap-2 border border-border px-5 py-3 text-sm text-foreground hover:border-brass hover:text-brass transition-colors min-h-11"
               >
                 <MessageCircle className="h-4 w-4" /> {t.whatsapp}
               </a>
@@ -257,7 +267,7 @@ export function ContactForm() {
           <div className="lg:col-span-7">
             {sent ? (
               <div className="bg-background border border-border p-10 fade-up">
-                <h3 className="font-serif text-2xl text-navy-deep">{t.thankYouTitle}</h3>
+                <h3 className="font-serif text-2xl text-foreground">{t.thankYouTitle}</h3>
                 <p className="mt-3 text-sm text-muted-foreground">{t.thankYouBody}</p>
               </div>
             ) : (
@@ -323,21 +333,30 @@ export function ContactForm() {
                   <input
                     type="checkbox"
                     required
-                    checked={consent}
-                    onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-1 h-4 w-4 accent-[var(--color-navy-deep)]"
+                    checked={consentContact}
+                    onChange={(e) => setConsentContact(e.target.checked)}
+                    className="mt-1 h-4 w-4 accent-brass"
                   />
                   <span>
-                    {t.consentBefore}
-                    <Link to={privacyPath as never} className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
-                      {t.consentPrivacy}
+                    {t.consentOperationalBefore}
+                    <Link
+                      to={privacyPath as never}
+                      className="underline decoration-brass underline-offset-2 hover:text-foreground"
+                    >
+                      {t.consentOperationalPrivacy}
                     </Link>
-                    {t.consentMid}
-                    <Link to={cookiesPath as never} className="underline decoration-brass underline-offset-2 hover:text-navy-deep">
-                      {t.consentCookie}
-                    </Link>
-                    {t.consentAfter}
+                    {t.consentOperationalAfter}
                   </span>
+                </label>
+
+                <label className="flex items-start gap-3 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={consentMarketing}
+                    onChange={(e) => setConsentMarketing(e.target.checked)}
+                    className="mt-1 h-4 w-4 accent-brass"
+                  />
+                  <span>{t.consentMarketing}</span>
                 </label>
 
                 {error && (
@@ -348,8 +367,8 @@ export function ContactForm() {
 
                 <button
                   type="submit"
-                  disabled={!consent || submitting}
-                  className="w-full bg-navy-deep px-6 py-4 text-sm text-ivory hover:bg-charcoal transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={!consentContact || submitting}
+                  className="w-full bg-foreground px-6 py-4 text-sm text-background hover:bg-brass hover:text-charcoal transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-11"
                 >
                   {submitting ? t.submitSending : t.submitIdle}
                 </button>
@@ -357,6 +376,9 @@ export function ContactForm() {
             )}
           </div>
         </div>
+        {headingLevel === "h1" ? (
+          <WhoHowWhySection content={WHO_HOW_WHY.contact} locale={locale} />
+        ) : null}
       </div>
     </section>
   );
@@ -386,7 +408,7 @@ const Field = React.memo(function Field({
     "mt-2 w-full border border-border bg-background px-4 py-3 text-sm focus:outline-none focus:border-brass placeholder:text-muted-foreground";
   return (
     <div>
-      <label htmlFor={id} className="text-xs uppercase tracking-[0.18em] text-charcoal/65">
+      <label htmlFor={id} className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
         {label}
         {required && <span className="text-brass"> *</span>}
       </label>
@@ -409,7 +431,15 @@ const Field = React.memo(function Field({
           required={required}
           value={value}
           maxLength={maxLength}
-          autoComplete={name === "email" ? "email" : name === "firstName" ? "given-name" : name === "lastName" ? "family-name" : "off"}
+          autoComplete={
+            name === "email"
+              ? "email"
+              : name === "firstName"
+                ? "given-name"
+                : name === "lastName"
+                  ? "family-name"
+                  : "off"
+          }
           onChange={(e) => onChange(e.target.value)}
           className={base}
         />

@@ -84,13 +84,13 @@ Cache é o problema #1 de "o ícone novo não aparece". Validar:
 Inspecionar `<head>` em produção e confirmar presença de:
 
 ```html
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#1a2238">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" content="#1a2238" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 ```
 
 - [ ] Nenhuma tag duplicada.
@@ -100,13 +100,13 @@ Inspecionar `<head>` em produção e confirmar presença de:
 
 ## 8. Quando reportar bug vs. aceitar
 
-| Sintoma | Ação |
-| --- | --- |
-| Ícone borrado no iPad retina | Bug — regenerar `apple-touch-icon.png` em 180×180 nítido |
-| Ícone com bordas brancas no iOS | Bug — gerar PNG sem transparência (iOS adiciona moldura) |
-| Favicon antigo só no seu computador | Não-bug — limpar cache local |
-| Manifest mudou mas app instalado continua igual | Esperado — usuário precisa reinstalar |
-| Ícone diferente em Safari vs Chrome desktop | Esperado se `apple-touch-icon` ≠ `favicon-32x32` |
+| Sintoma                                         | Ação                                                     |
+| ----------------------------------------------- | -------------------------------------------------------- |
+| Ícone borrado no iPad retina                    | Bug — regenerar `apple-touch-icon.png` em 180×180 nítido |
+| Ícone com bordas brancas no iOS                 | Bug — gerar PNG sem transparência (iOS adiciona moldura) |
+| Favicon antigo só no seu computador             | Não-bug — limpar cache local                             |
+| Manifest mudou mas app instalado continua igual | Esperado — usuário precisa reinstalar                    |
+| Ícone diferente em Safari vs Chrome desktop     | Esperado se `apple-touch-icon` ≠ `favicon-32x32`         |
 
 ---
 
@@ -118,4 +118,4 @@ Inspecionar `<head>` em produção e confirmar presença de:
 - [ ] Lighthouse PWA ≥ 90 na build de produção
 - [ ] `npm run check-icons` verde no CI
 
-Responsável QA: ______________________  Data: __________
+Responsável QA: **********\_\_********** Data: ****\_\_****

@@ -39,11 +39,15 @@ describe("The Kindness Conversation", () => {
       await user.click(screen.getByRole("button", { name: path }));
       expect(track).toHaveBeenCalledWith("conversation_path_selected", { path });
       expect(screen.getByRole("button", { name: path })).toHaveClass("bg-navy-deep");
-      expect(screen.getByText(/Would you like to receive a structured reflection/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Would you like to receive a structured reflection/i),
+      ).toBeInTheDocument();
     }
 
     expect(track).toHaveBeenCalledWith("guided_conversation_start");
-    expect(vi.mocked(track).mock.calls.filter(([event]) => event === "guided_conversation_start")).toHaveLength(1);
+    expect(
+      vi.mocked(track).mock.calls.filter(([event]) => event === "guided_conversation_start"),
+    ).toHaveLength(1);
   });
 
   test("CTAs render and lead submission fires expected analytics payloads", async () => {

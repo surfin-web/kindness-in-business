@@ -59,7 +59,10 @@ export function Pillars() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="max-w-2xl">
           <span className="eyebrow">{t.eyebrow}</span>
-          <h2 id="pillars-title" className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl">
+          <h2
+            id="pillars-title"
+            className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl"
+          >
             {t.heading}
           </h2>
         </div>

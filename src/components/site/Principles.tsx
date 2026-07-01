@@ -47,7 +47,10 @@ export function Principles() {
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <div className="max-w-2xl">
             <span className="eyebrow">{t.eyebrow}</span>
-            <h2 id="principles-title" className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl">
+            <h2
+              id="principles-title"
+              className="mt-5 font-serif text-4xl leading-tight text-navy-deep lg:text-5xl"
+            >
               {t.heading}
             </h2>
           </div>
@@ -56,10 +59,7 @@ export function Principles() {
 
         <ol className="mt-14 grid grid-cols-1 gap-px bg-border md:grid-cols-3">
           {t.items.map((p, i) => (
-            <li
-              key={p.title}
-              className="bg-background p-8 lg:p-12 flex flex-col"
-            >
+            <li key={p.title} className="bg-background p-8 lg:p-12 flex flex-col">
               <span className="font-serif text-brass text-sm tracking-widest">
                 {String(i + 1).padStart(2, "0")}
               </span>
