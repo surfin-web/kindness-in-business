@@ -50,7 +50,7 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="border-t border-border bg-background py-20 lg:py-24"
+      className="border-t border-border bg-secondary py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="mx-auto max-w-2xl text-center">
@@ -68,17 +68,20 @@ export function ExperienceSection() {
           aria-label={t.aria}
           className="mx-auto mt-14 grid max-w-5xl grid-cols-2 items-center gap-y-10 gap-x-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-12 lg:gap-y-12"
         >
-          {CLIENTS.map(({ name, logo }) => (
-            <li key={name} className="flex items-center justify-center">
-              <img
-                src={logo}
-                alt={name}
-                loading="lazy"
-                decoding="async"
-                className="h-9 w-auto max-w-[140px] object-contain opacity-50 brightness-200 grayscale transition-all duration-300 hover:opacity-90 lg:h-10"
-              />
-            </li>
-          ))}
+          {CLIENTS.map(({ name, logo }, index) => {
+            const staggerClass = `logo-stagger-${(index % 4) + 1}`;
+            return (
+              <li key={name} className="flex items-center justify-center">
+                <img
+                  src={logo}
+                  alt={name}
+                  loading="lazy"
+                  decoding="async"
+                  className={`h-9 w-auto max-w-[140px] object-contain brightness-200 grayscale transition-all duration-300 hover:opacity-95 lg:h-10 logo-animate ${staggerClass}`}
+                />
+              </li>
+            );
+          })}
         </ul>
 
         <p className="mx-auto mt-14 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">

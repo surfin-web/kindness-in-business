@@ -145,3 +145,87 @@ export const DEFINITIONS = {
   brazilianCert:
     "Brazilian digital certificate support abroad helps individuals and companies outside Brazil understand the right path for e-CPF, e-CNPJ, renewals and Brazil-related digital signing needs.",
 } as const;
+
+export const EXECUTIVE_ADVISORY_ANSWER_FIRST_PT = {
+  what: "Assessoria executiva para profissionais e empresas internacionais sobre comunicação, sensibilidade cultural e crescimento responsável entre Europa e Brasil.",
+  who: "Líderes, fundadores, consultores e empresas que operam nos contextos europeu e brasileiro.",
+  helps:
+    "Comunicação executiva, alinhamento de stakeholders, sensibilidade cultural, design de processos seguros e caminhos para oportunidades qualificadas.",
+  not: "Não se trata de assessoria financeira, promoção de investimentos regulados ou aprovação automática de parceiros.",
+} as const;
+
+export const DIGITAL_TRUST_ANSWER_FIRST_PT = {
+  what: "Suporte para certificados digitais brasileiros para pessoas e empresas no exterior que precisam de identidade digital, assinaturas ou acesso relacionado ao Brasil.",
+  who: "Indivíduos, proprietários de empresas, contadores, advogados e empresas operando entre Europa e Brasil.",
+  helps: "e-CPF, e-CNPJ, renovações, suporte a assinaturas digitais e fluxos de documentos relacionados ao Brasil.",
+  not: "Não se trata de um serviço de confiança qualificado do Reino Unido ou da UE, a menos que expressamente fornecido por um provedor autorizado aplicável.",
+} as const;
+
+export const DIGITAL_TRUST_FAQ_PT = [
+  {
+    question: "O que é um certificado digital brasileiro no exterior?",
+    answer:
+      "É o suporte para pessoas e empresas fora do Brasil que precisam de um certificado digital brasileiro para fins de identidade, assinaturas, obrigações fiscais, legais, societárias ou acesso bancário relacionado ao Brasil.",
+  },
+  {
+    question: "Posso obter um e-CPF morando no Reino Unido ou na Europa?",
+    answer:
+      "Você pode iniciar o processo a partir do exterior dependendo da sua situação, documentação e caminho de validação. Um consultor pode ajudar a entender a rota adequada.",
+  },
+  {
+    question: "Empresas no exterior podem usar e-CNPJ?",
+    answer:
+      "Empresas e representantes com obrigações relacionadas ao Brasil podem precisar de suporte de e-CNPJ para acesso corporativo, assinaturas e processos digitais conectados ao Brasil.",
+  },
+  {
+    question: "Isso é o mesmo que uma assinatura digital qualificada do Reino Unido ou da UE?",
+    answer:
+      "Não. Este serviço foca em certificados digitais brasileiros e necessidades relacionadas ao Brasil. Os serviços de confiança qualificados do Reino Unido ou da UE seguem suas próprias regras e provedores.",
+  },
+  {
+    question: "Parceiros podem indicar clientes para certificados digitais?",
+    answer: "Sim, sujeito à qualificação do parceiro, regras do processo e aprovação.",
+  },
+] as const;
+
+export const PARTNER_ANSWER_FIRST_PT = {
+  what: "Um programa de qualificação de parceiros para profissionais e empresas que desejam introduzir soluções de confiança digital, suporte a certificados brasileiros e oportunidades de negócios selecionadas entre Europa e Brasil.",
+  who: "Consultores, escritórios de serviços profissionais, líderes comunitários, conectores de negócios e empresas com redes de clientes internacionais.",
+  helps:
+    "Qualificação de leads, integração de parceiros, indicações de certificados digitais, oportunidades de plataformas seguras e introduções de negócios em conformidade.",
+  not: "Não é uma aprovação automática, assessoria financeira, promoção de investimentos ou autorização para vender produtos regulados.",
+} as const;
+
+export const PARTNER_FAQ_PT = [
+  {
+    question: "Posso me tornar um Parceiro Kindness morando no Reino Unido?",
+    answer:
+      "Sim. O primeiro passo é preencher o formulário de qualificação para que possamos entender sua localização, público, experiência e caminho de parceria desejado.",
+  },
+  {
+    question: "Preciso de uma empresa?",
+    answer:
+      "Depende do caminho de parceria e do modelo comercial. Alguns modelos podem exigir uma empresa registrada, informações fiscais e documentação adicional.",
+  },
+  {
+    question: "Posso representar serviços de certificado digital?",
+    answer:
+      "Você pode introduzir demanda para suporte a certificados digitais brasileiros, sujeito ao processo de parceria aplicável e aprovação.",
+  },
+  {
+    question: "Posso representar soluções financeiras ou de negócios?",
+    answer:
+      "Apenas dentro dos limites do seu status regulatório e da estrutura de parceria aprovada. Algumas atividades podem exigir autorização, status de representante nomeado (Appointed Representative) ou revisão por uma empresa autorizada.",
+  },
+  {
+    question: "O chat me aprova como parceiro?",
+    answer:
+      "Não. O assistente apenas ajuda a identificar seu perfil inicial e a agendar uma conversa. A aprovação final depende de qualificação, documentação e revisão de conformidade.",
+  },
+  {
+    question: "Posso divulgar ganhos potenciais?",
+    answer:
+      "Não. O marketing não deve prometer renda, retornos, aprovação, garantias ou atividades reguladas sem a devida autorização e aprovação.",
+  },
+] as const;
+

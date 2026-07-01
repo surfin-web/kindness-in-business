@@ -66,7 +66,7 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
     <section id="about" className="bg-secondary py-24 lg:py-32">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 lg:grid-cols-12 lg:gap-20 lg:px-10">
         <div className="lg:col-span-5">
-          <div className="relative aspect-[4/5] overflow-hidden border border-border">
+          <div className="relative aspect-[4/5] overflow-hidden border border-border transition-image-reveal">
             <picture>
               <source type="image/webp" srcSet={ABOUT_WEBP_SRCSET} sizes={ABOUT_SIZES} />
               <img
@@ -74,7 +74,7 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
                 srcSet={ABOUT_JPG_SRCSET}
                 sizes={ABOUT_SIZES}
                 alt={t.imageAlt}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover hover-zoom-premium"
                 loading="lazy"
                 decoding="async"
                 width={1080}
@@ -98,7 +98,7 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
             </p>
           ))}
 
-          <div className="mt-12 border border-border bg-card p-8">
+          <div className="mt-12 border border-border bg-card p-8 relative bg-glow-radial">
             <span className="eyebrow">{t.founderEyebrow}</span>
             <h3 className="mt-4 font-serif text-2xl text-foreground">{t.founderName}</h3>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{t.founderBio}</p>

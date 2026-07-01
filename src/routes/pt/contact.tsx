@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ContactForm } from "@/components/site/ContactForm";
 import { MarketingPageShell } from "@/components/site/MarketingPageShell";
-import { PAGE_META, pageHead, professionalServiceJsonLd } from "@/lib/seo";
+import { PAGE_META, pageHead } from "@/lib/seo";
+import { contactPageJsonLd, jsonLdScript } from "@/lib/geo/schema";
 
 export const Route = createFileRoute("/pt/contact")({
   head: () =>
@@ -14,14 +15,7 @@ export const Route = createFileRoute("/pt/contact")({
         { name: "Início", path: "/pt" },
         { name: "Contato", path: "/pt/contact" },
       ],
-      extraScripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify(
-            professionalServiceJsonLd("/contact", PAGE_META.contact.description, "pt"),
-          ),
-        },
-      ],
+      extraScripts: [jsonLdScript(contactPageJsonLd("pt"))],
     }),
   component: ContactPage,
 });

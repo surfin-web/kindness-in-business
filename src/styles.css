@@ -238,3 +238,55 @@
   color: var(--color-foreground);
   font-weight: 600;
 }
+
+/* Design Enhancements */
+@utility bg-glow-radial {
+  background-image: radial-gradient(
+    circle at center,
+    oklch(from var(--color-brass) l c h / 4%) 0%,
+    transparent 70%
+  );
+}
+
+@utility hover-zoom-premium {
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+@utility transition-image-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: revealImage 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes revealImage {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered delay helpers for client logos */
+@utility logo-animate {
+  opacity: 0;
+  animation: logoFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes logoFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 0.85;
+    transform: translateY(0);
+  }
+}
+
+.logo-stagger-1 { animation-delay: 80ms; }
+.logo-stagger-2 { animation-delay: 160ms; }
+.logo-stagger-3 { animation-delay: 240ms; }
+.logo-stagger-4 { animation-delay: 320ms; }
+

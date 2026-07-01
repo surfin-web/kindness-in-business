@@ -25,6 +25,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AdvisoryRouteImport } from './routes/advisory'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PtIndexRouteImport } from './routes/pt/index'
 import { Route as SecurePlatformsClientPortalsCrossBorderBusinessRouteImport } from './routes/secure-platforms/client-portals-cross-border-business'
 import { Route as PtTheKindnessConversationRouteImport } from './routes/pt/the-kindness-conversation'
 import { Route as PtTermsOfUseRouteImport } from './routes/pt/terms-of-use'
@@ -127,6 +128,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PtIndexRoute = PtIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PtRoute,
 } as any)
 const SecurePlatformsClientPortalsCrossBorderBusinessRoute =
   SecurePlatformsClientPortalsCrossBorderBusinessRouteImport.update({
@@ -283,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/pt/terms-of-use': typeof PtTermsOfUseRoute
   '/pt/the-kindness-conversation': typeof PtTheKindnessConversationRoute
   '/secure-platforms/client-portals-cross-border-business': typeof SecurePlatformsClientPortalsCrossBorderBusinessRoute
+  '/pt/': typeof PtIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -295,7 +302,6 @@ export interface FileRoutesByTo {
   '/partner-programme': typeof PartnerProgrammeRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/pt': typeof PtRouteWithChildren
   '/secure-platforms': typeof SecurePlatformsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -323,6 +329,7 @@ export interface FileRoutesByTo {
   '/pt/terms-of-use': typeof PtTermsOfUseRoute
   '/pt/the-kindness-conversation': typeof PtTheKindnessConversationRoute
   '/secure-platforms/client-portals-cross-border-business': typeof SecurePlatformsClientPortalsCrossBorderBusinessRoute
+  '/pt': typeof PtIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -364,6 +371,7 @@ export interface FileRoutesById {
   '/pt/terms-of-use': typeof PtTermsOfUseRoute
   '/pt/the-kindness-conversation': typeof PtTheKindnessConversationRoute
   '/secure-platforms/client-portals-cross-border-business': typeof SecurePlatformsClientPortalsCrossBorderBusinessRoute
+  '/pt/': typeof PtIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -406,6 +414,7 @@ export interface FileRouteTypes {
     | '/pt/terms-of-use'
     | '/pt/the-kindness-conversation'
     | '/secure-platforms/client-portals-cross-border-business'
+    | '/pt/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -418,7 +427,6 @@ export interface FileRouteTypes {
     | '/partner-programme'
     | '/privacy'
     | '/privacy-policy'
-    | '/pt'
     | '/secure-platforms'
     | '/sitemap.xml'
     | '/terms'
@@ -446,6 +454,7 @@ export interface FileRouteTypes {
     | '/pt/terms-of-use'
     | '/pt/the-kindness-conversation'
     | '/secure-platforms/client-portals-cross-border-business'
+    | '/pt'
   id:
     | '__root__'
     | '/'
@@ -486,6 +495,7 @@ export interface FileRouteTypes {
     | '/pt/terms-of-use'
     | '/pt/the-kindness-conversation'
     | '/secure-platforms/client-portals-cross-border-business'
+    | '/pt/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -623,6 +633,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/pt/': {
+      id: '/pt/'
+      path: '/'
+      fullPath: '/pt/'
+      preLoaderRoute: typeof PtIndexRouteImport
+      parentRoute: typeof PtRoute
     }
     '/secure-platforms/client-portals-cross-border-business': {
       id: '/secure-platforms/client-portals-cross-border-business'
@@ -827,6 +844,7 @@ interface PtRouteChildren {
   PtTermsRoute: typeof PtTermsRoute
   PtTermsOfUseRoute: typeof PtTermsOfUseRoute
   PtTheKindnessConversationRoute: typeof PtTheKindnessConversationRoute
+  PtIndexRoute: typeof PtIndexRoute
 }
 
 const PtRouteChildren: PtRouteChildren = {
@@ -843,6 +861,7 @@ const PtRouteChildren: PtRouteChildren = {
   PtTermsRoute: PtTermsRoute,
   PtTermsOfUseRoute: PtTermsOfUseRoute,
   PtTheKindnessConversationRoute: PtTheKindnessConversationRoute,
+  PtIndexRoute: PtIndexRoute,
 }
 
 const PtRouteWithChildren = PtRoute._addFileChildren(PtRouteChildren)

@@ -3,7 +3,7 @@ import { useLocale, localizedPath } from "@/i18n/context";
 import { AnswerFirstBlock } from "@/components/geo/AnswerFirstBlock";
 import { WhoHowWhySection } from "@/components/geo/WhoHowWhySection";
 import { WHO_HOW_WHY } from "@/content/geo/high-intent-pages";
-import { EXECUTIVE_ADVISORY_ANSWER_FIRST } from "@/lib/geo/content";
+import { EXECUTIVE_ADVISORY_ANSWER_FIRST, EXECUTIVE_ADVISORY_ANSWER_FIRST_PT } from "@/lib/geo/content";
 
 const COPY = {
   en: {
@@ -49,7 +49,10 @@ export function AdvisorySection({ headingLevel = "h2" }: { headingLevel?: "h1" |
         </div>
         <div className="lg:col-span-7 lg:pt-2">
           {headingLevel === "h1" ? (
-            <AnswerFirstBlock content={EXECUTIVE_ADVISORY_ANSWER_FIRST} locale={locale} />
+            <AnswerFirstBlock
+              content={locale === "pt" ? EXECUTIVE_ADVISORY_ANSWER_FIRST_PT : EXECUTIVE_ADVISORY_ANSWER_FIRST}
+              locale={locale}
+            />
           ) : null}
           <p className="text-lg leading-relaxed text-muted-foreground lg:text-xl">{t.body}</p>
           <ul className="mt-8 space-y-3">

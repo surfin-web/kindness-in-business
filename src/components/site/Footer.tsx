@@ -182,10 +182,6 @@ export function Footer() {
                 >
                   {PHONE_DISPLAY}
                 </a>
-                {" · "}
-                <a href={PHONE_HREF} className="hover:text-brass">
-                  {PHONE_DISPLAY}
-                </a>
               </li>
             </ul>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">

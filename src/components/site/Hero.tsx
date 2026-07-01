@@ -46,7 +46,7 @@ export function Hero() {
   return (
     <section id="top" className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
-        <div className="lg:col-span-7 fade-up">
+        <div className="lg:col-span-7 fade-up relative bg-glow-radial">
           <span className="eyebrow">{t.eyebrow}</span>
           <span className="brass-rule ml-3 mb-1 align-middle" aria-hidden />
 
@@ -83,7 +83,7 @@ export function Hero() {
         </div>
 
         <div className="lg:col-span-5 relative fade-up">
-          <div className="relative aspect-[3/2] w-full overflow-hidden border border-border">
+          <div className="relative aspect-[3/2] w-full overflow-hidden border border-border transition-image-reveal">
             <picture>
               <source type="image/webp" srcSet={HERO_WEBP_SRCSET} sizes={HERO_SIZES} />
               <img
@@ -91,7 +91,7 @@ export function Hero() {
                 srcSet={HERO_JPG_SRCSET}
                 sizes={HERO_SIZES}
                 alt={t.imageAlt}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover hover-zoom-premium"
                 width={1080}
                 height={720}
                 fetchPriority="high"

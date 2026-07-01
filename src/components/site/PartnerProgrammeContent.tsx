@@ -7,7 +7,7 @@ import { DEFINITIONS, PARTNER_PATHS_TABLE, WHO_HOW_WHY } from "@/content/geo/hig
 import { Link } from "@tanstack/react-router";
 import { localizedPath, useLocale } from "@/i18n/context";
 import { trackContactCtaClick } from "@/lib/analytics";
-import { PARTNER_ANSWER_FIRST, PARTNER_FAQ } from "@/lib/geo/content";
+import { PARTNER_ANSWER_FIRST, PARTNER_ANSWER_FIRST_PT, PARTNER_FAQ, PARTNER_FAQ_PT } from "@/lib/geo/content";
 import { PartnerApplicationForm } from "./PartnerApplicationForm";
 import { lazy, Suspense, useEffect, useState } from "react";
 
@@ -298,7 +298,10 @@ export function PartnerProgrammeContent() {
               {t.hero.ctaIntro}
             </Link>
           </div>
-          <AnswerFirstBlock content={PARTNER_ANSWER_FIRST} locale={locale} />
+          <AnswerFirstBlock
+            content={locale === "pt" ? PARTNER_ANSWER_FIRST_PT : PARTNER_ANSWER_FIRST}
+            locale={locale}
+          />
           <DefinitionBlock term="Kindness Partner" definition={DEFINITIONS.partner} />
           <nav
             className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm"
@@ -377,7 +380,10 @@ export function PartnerProgrammeContent() {
 
       <section className="py-16 lg:py-20 border-b border-border bg-secondary">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <VisibleFaq title="Frequently asked questions" items={PARTNER_FAQ} />
+          <VisibleFaq
+            title={locale === "pt" ? "Perguntas frequentes" : "Frequently asked questions"}
+            items={locale === "pt" ? PARTNER_FAQ_PT : PARTNER_FAQ}
+          />
           <WhoHowWhySection content={WHO_HOW_WHY.partner} locale={locale} />
         </div>
       </section>

@@ -7,7 +7,7 @@ import { DefinitionBlock } from "@/components/geo/DefinitionBlock";
 import { VisibleFaq } from "@/components/geo/VisibleFaq";
 import { WhoHowWhySection } from "@/components/geo/WhoHowWhySection";
 import { CERT_COMPARE_TABLE, DEFINITIONS, WHO_HOW_WHY } from "@/content/geo/high-intent-pages";
-import { DIGITAL_TRUST_ANSWER_FIRST, DIGITAL_TRUST_FAQ } from "@/lib/geo/content";
+import { DIGITAL_TRUST_ANSWER_FIRST, DIGITAL_TRUST_ANSWER_FIRST_PT, DIGITAL_TRUST_FAQ, DIGITAL_TRUST_FAQ_PT } from "@/lib/geo/content";
 
 const COPY = {
   en: {
@@ -81,7 +81,10 @@ export function DigitalTrustContent({ variant = "page" }: { variant?: "page" | "
 
         {variant === "page" ? (
           <>
-            <AnswerFirstBlock content={DIGITAL_TRUST_ANSWER_FIRST} locale={locale} />
+            <AnswerFirstBlock
+              content={locale === "pt" ? DIGITAL_TRUST_ANSWER_FIRST_PT : DIGITAL_TRUST_ANSWER_FIRST}
+              locale={locale}
+            />
             <DefinitionBlock
               term="Digital trust between Europe and Brazil"
               definition={DEFINITIONS.digitalTrust}
@@ -114,7 +117,10 @@ export function DigitalTrustContent({ variant = "page" }: { variant?: "page" | "
                 e-CNPJ abroad
               </Link>
             </nav>
-            <VisibleFaq title="Frequently asked questions" items={DIGITAL_TRUST_FAQ} />
+            <VisibleFaq
+              title={locale === "pt" ? "Perguntas frequentes" : "Frequently asked questions"}
+              items={locale === "pt" ? DIGITAL_TRUST_FAQ_PT : DIGITAL_TRUST_FAQ}
+            />
             <WhoHowWhySection content={WHO_HOW_WHY.digitalTrust} locale={locale} />
           </>
         ) : null}
