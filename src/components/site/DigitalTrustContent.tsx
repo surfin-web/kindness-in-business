@@ -60,7 +60,7 @@ export function DigitalTrustContent({ variant = "page" }: { variant?: "page" | "
       className={variant === "page" ? "" : "border-t border-border py-24 lg:py-32"}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className={variant === "page" ? "max-w-3xl" : "max-w-2xl"}>
+        <div className={(variant === "page" ? "max-w-3xl" : "max-w-2xl") + " relative bg-glow-radial"}>
           <span className="eyebrow">{t.eyebrow}</span>
           {variant === "page" ? (
             <h1 className="mt-5 font-serif text-4xl leading-tight text-foreground lg:text-5xl">

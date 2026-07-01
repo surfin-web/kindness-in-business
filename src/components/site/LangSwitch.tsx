@@ -19,8 +19,8 @@ export function LangSwitch({ compact = false }: { compact?: boolean }) {
       aria-label={ariaLabel}
       className={
         compact
-          ? "inline-flex h-9 min-w-[2.25rem] items-center justify-center border border-border px-2 text-xs uppercase tracking-[0.18em] text-charcoal/75 hover:border-brass hover:text-brass transition-colors"
-          : "inline-flex h-9 min-w-[2.25rem] items-center justify-center border border-border px-3 text-xs uppercase tracking-[0.22em] text-charcoal/75 hover:border-brass hover:text-brass transition-colors"
+          ? "inline-flex h-9 min-w-[2.25rem] items-center justify-center border border-border px-2 text-xs uppercase tracking-[0.18em] text-muted-foreground hover:border-brass hover:text-brass transition-colors"
+          : "inline-flex h-9 min-w-[2.25rem] items-center justify-center border border-border px-3 text-xs uppercase tracking-[0.22em] text-muted-foreground hover:border-brass hover:text-brass transition-colors"
       }
     >
       <span className="sr-only">{ariaLabel}: </span>

@@ -22,7 +22,10 @@ export const Route = createFileRoute("/pt/about")({
 
 function AboutPage() {
   return (
-    <MarketingPageShell locale="pt">
+    <MarketingPageShell
+      locale="pt"
+      className="min-h-screen bg-secondary pt-32 pb-24 lg:pt-40 main-with-sticky-cta"
+    >
       <AboutSection headingLevel="h1" />
     </MarketingPageShell>
   );

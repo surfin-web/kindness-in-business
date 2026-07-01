@@ -21,7 +21,10 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   return (
-    <MarketingPageShell locale="en">
+    <MarketingPageShell
+      locale="en"
+      className="min-h-screen bg-secondary pt-32 pb-24 lg:pt-40 main-with-sticky-cta"
+    >
       <ContactForm headingLevel="h1" />
     </MarketingPageShell>
   );

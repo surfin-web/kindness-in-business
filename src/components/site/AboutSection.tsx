@@ -83,7 +83,7 @@ export function AboutSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h
             </picture>
           </div>
         </div>
-        <div className="lg:col-span-7 lg:pt-8">
+        <div className="lg:col-span-7 lg:pt-8 relative bg-glow-radial">
           <span className="eyebrow">{t.eyebrow}</span>
           <HeadingTag className="mt-5 font-serif text-4xl leading-tight text-foreground lg:text-5xl">
             {t.heading}

@@ -164,7 +164,6 @@ export function Footer() {
             <p className="eyebrow text-brass-soft">{t.company}</p>
             <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
               <li className="text-foreground/90">{t.companyName}</li>
-              <li>{t.companyNumber}</li>
               <li>{t.registeredOffice}</li>
               <li>{t.jurisdiction}</li>
               <li className="pt-2">

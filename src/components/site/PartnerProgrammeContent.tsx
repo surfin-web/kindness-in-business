@@ -274,7 +274,7 @@ export function PartnerProgrammeContent() {
   return (
     <>
       <section className="border-b border-border pb-20 lg:pb-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10 relative bg-glow-radial">
           <span className="eyebrow">{t.hero.eyebrow}</span>
           <h1 className="mt-5 font-serif text-4xl leading-tight text-foreground sm:text-5xl lg:text-6xl">
             {t.hero.title}

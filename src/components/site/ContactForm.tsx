@@ -208,7 +208,7 @@ export function ContactForm({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2
     <section id="contact" className="bg-secondary py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-20">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 relative bg-glow-radial">
             <span className="eyebrow">{t.eyebrow}</span>
             <HeadingTag className="mt-5 font-serif text-4xl leading-tight text-foreground lg:text-5xl">
               {t.headingLine1}
