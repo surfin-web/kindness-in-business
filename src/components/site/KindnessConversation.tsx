@@ -347,7 +347,7 @@ export function KindnessConversation({ headingLevel = "h2" }: { headingLevel?: "
                           aria-label={t.emailAria}
                           placeholder={t.emailPlaceholder}
                           maxLength={254}
-                          className="flex-1 border border-border bg-background px-4 py-3 text-sm focus:outline-none focus:border-brass"
+                          className="flex-1 border border-border bg-white text-charcoal px-4 py-3 text-sm focus:outline-none focus:border-brass"
                         />
                         <button
                           type="submit"
@@ -405,7 +405,7 @@ function Bubble({ role, children }: { role: "guide" | "visitor"; children: React
   }
   return (
     <div className="flex justify-end">
-      <p className="bg-secondary text-charcoal text-[15px] leading-relaxed px-4 py-3 max-w-[80%] border border-border">
+      <p className="bg-navy-deep text-ivory text-[15px] leading-relaxed px-4 py-3 max-w-[80%] border border-navy-deep">
         {children}
       </p>
     </div>
