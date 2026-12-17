@@ -1,9 +1,19 @@
-# Kindness in Business: site institucional + trilha de aprendizado
+# Faça o seu próprio site com IA: do zero ao ar, com segurança
 
-Este repositório tem dois papéis:
+Este repositório é um **site real** (o site bilíngue, em inglês e português, da consultoria _Kindness in Business_, de Londres) e, ao mesmo tempo, uma **trilha de aprendizado** para você construir o **seu** site com ajuda de IA e publicá-lo num servidor seu.
 
-1. **Um site real em produção:** o site bilíngue (inglês / português) da consultoria _Kindness in Business_, de Londres.
-2. **Um material de estudo:** um guia passo a passo para você aprender a **organizar-se** como desenvolvedor, **entender** um projeto web moderno e **refazê-lo do zero** com segurança.
+Ele foi criado por alguém que estava aprendendo, com geradores de código por IA. Ficou bonito por fora e tinha falhas por dentro. Depois passou por uma auditoria completa e foi corrigido. Por isso serve tão bem como material de estudo: você vê **o que a IA errou, como foi descoberto e como foi consertado**, e usa o código final como gabarito.
+
+**O caminho que você vai percorrer:**
+
+```mermaid
+flowchart LR
+    VC["Você<br/>(pede e revisa)"] --> AG["Antigravity<br/>(agente de IA escreve o código)"]
+    AG --> GH["GitHub<br/>(Pull Request + CI verifica)"]
+    GH -->|"merge na main"| CO["Coolify<br/>(constrói e publica)"]
+    CO --> VPS["Seu servidor<br/>Hostinger ou Locaweb"]
+    VPS --> SITE["Seu site no ar<br/>com HTTPS"]
+```
 
 > 💡 **Como usar este guia:** siga os módulos em ordem. Cada um tem um **🎯 objetivo**, o **🧠 porquê**, o **👣 passo a passo**, um **✅ checkpoint** ("você terminou quando…") e os **⚠️ erros comuns**. Não pule o checkpoint: ele garante que a base está firme antes de seguir.
 
@@ -14,12 +24,12 @@ Este repositório tem dois papéis:
 | Módulo                                                             | Tema              | Você vai aprender                                         | Tempo    |
 | ------------------------------------------------------------------ | ----------------- | --------------------------------------------------------- | -------- |
 | [0](#módulo-0-organize-se-antes-de-escrever-código)                | Organização       | Pastas, contas, identidade do git, ferramentas            | 30 min   |
-| [1](#módulo-1-rodar-o-projeto-na-sua-máquina)                      | Primeiro contato  | Clonar, instalar e rodar o site                           | 20 min   |
+| [1](#módulo-1-rodar-o-projeto-na-sua-máquina)                      | Primeiro contato  | Clonar, instalar e rodar este site                        | 20 min   |
 | [2](#módulo-2-entender-como-o-projeto-funciona)                    | Arquitetura       | Como uma página e um formulário funcionam por dentro      | 45 min   |
 | [3](#módulo-3-organizar-o-trabalho-com-git)                        | Fluxo de trabalho | Branches, commits, Pull Requests e CI                     | 40 min   |
-| [4](#módulo-4-refazer-o-projeto-do-zero)                           | Refazer do zero   | Recriar um site igual, etapa por etapa                    | 3–5 h    |
-| [5](#módulo-5-segurança-na-prática)                                | Segurança         | Os erros reais encontrados aqui e como evitá-los          | 1 h      |
-| [6](#módulo-6-publicar-no-seu-próprio-servidor)                    | Publicação        | Colocar no ar num servidor seu                            | 1–2 h    |
+| [4](#módulo-4-construir-o-seu-site-com-ia-no-antigravity)          | Construir com IA  | Usar o agente do Antigravity em etapas, revisando tudo    | 3–5 h    |
+| [5](#módulo-5-segurança-na-prática)                                | Segurança         | Os erros reais que a IA cometeu aqui e como evitá-los     | 1 h      |
+| [6](#módulo-6-publicar-o-seu-site-hostinger--coolify-ou-locaweb)   | Publicação        | Hostinger + Coolify (ou Locaweb), com deploy a cada push  | 1–2 h    |
 | [7](#módulo-7-conectar-repositório-antigravity-e-servidor-via-mcp) | IA + MCP          | Ligar o Antigravity ao GitHub e ao servidor com segurança | 1 h      |
 | [📚](#-referência-técnica)                                         | Referência        | Arquitetura, schema da API, variáveis, scripts            | consulta |
 
@@ -252,9 +262,22 @@ git push -u origin feat/meu-primeiro-ajuste   # 7. envie
 gh pr create --base dev --fill                # 8. abra o Pull Request
 ```
 
-Ao abrir o PR, a **CI** (`.github/workflows/ci.yml`) roda sozinha: auditoria de dependências, tipos, lint, testes e build. Só faça o merge com tudo ✅.
+Ao abrir o PR, a **CI** (`.github/workflows/ci.yml`) roda sozinha: auditoria de dependências, tipos, lint, testes, build e a imagem Docker. Só faça o merge com tudo ✅.
 
-✅ **Checkpoint 3:** você abriu um PR para a `dev` e a CI ficou verde.
+### 3.4 Proteger a `main` e a `dev`
+
+Quando o deploy for automático ([Módulo 6](#módulo-6-publicar-o-seu-site-hostinger--coolify-ou-locaweb)), **tudo o que entra na `main` vai para o ar**. Então faça o GitHub barrar código sem revisão:
+
+1. No repositório: **Settings → Rules → Rulesets → New ruleset → New branch ruleset**.
+2. Nome: `proteger-main-dev`. **Enforcement status:** _Active_.
+3. **Target branches → Add target → Include by pattern:** `main` e, de novo, `dev`.
+4. Marque:
+   - **Restrict deletions** e **Block force pushes**;
+   - **Require a pull request before merging**;
+   - **Require status checks to pass** → adicione os dois checks da CI: _Typecheck, lint, test, audit and build_ e _Docker image builds_.
+5. **Create**.
+
+✅ **Checkpoint 3:** você abriu um PR para a `dev`, a CI ficou verde e o GitHub recusa um `git push` direto na `main`.
 
 ⚠️ **Erros comuns**
 
@@ -263,42 +286,90 @@ Ao abrir o PR, a **CI** (`.github/workflows/ci.yml`) roda sozinha: auditoria de 
 
 ---
 
-## Módulo 4: refazer o projeto do zero
+## Módulo 4: construir o seu site com IA no Antigravity
 
-🎯 **Objetivo:** construir um site com a mesma arquitetura, usando este repositório como **gabarito**.
+🎯 **Objetivo:** usar o agente do [Google Antigravity](https://antigravity.google/) para construir um site **seu**, com a mesma arquitetura deste repositório, sem perder o controle do que está sendo feito.
 
-🧠 **Por quê:** ler código ensina; reconstruir fixa. A cada etapa, compare o que você fez com o arquivo indicado como _gabarito_.
+🧠 **Por quê:** a IA escreve rápido, mas não sabe o que você não pediu. Este projeto nasceu num gerador de sites por IA e saiu bonito por fora, com falhas por dentro (veja o [Módulo 5](#módulo-5-segurança-na-prática)). A diferença entre usar IA bem e mal está em três hábitos: **pedir em etapas pequenas, revisar cada mudança e verificar com testes.**
 
-> As versões das bibliotecas mudam com o tempo. Um projeto novo pode vir com versões mais recentes que as deste repositório (por exemplo, Vite 8). Isso é normal: o conceito é o mesmo.
+### 4.1 Preparar o Antigravity
 
-### Etapa 4.1: criar o esqueleto
+1. Baixe em https://antigravity.google/download e entre com sua conta Google.
+2. Crie a pasta do projeto e abra-a no Antigravity (**File → Open Folder**):
+   ```bash
+   mkdir -p ~/projetos/meu-site
+   ```
+3. Nas configurações do agente, deixe tudo **pedindo sua aprovação** (_Request Review_):
+   - **execução de comandos no terminal**: o agente pede permissão antes de rodar cada comando;
+   - **revisão do plano**: o agente mostra o plano antes de mexer no código.
 
-```bash
-cd ~/projetos
-npx @tanstack/cli@latest create meu-site
+   Os nomes exatos dos menus mudam entre versões. Procure por "terminal" e "review" nas configurações ([documentação oficial](https://antigravity.google/docs/settings/)).
+
+4. Converse no modo **Planning**: o agente monta uma lista de tarefas, você aprova, e só então ele executa.
+
+### 4.2 As regras do projeto (cole no início de cada conversa)
+
+```text
+Regras deste projeto:
+- Stack: TanStack Start (React 19, SSR), Tailwind CSS 4, TypeScript, Bun, Node 22.
+- Trabalhe em etapas pequenas. Antes de mudar código, mostre o plano.
+- Nunca coloque senhas, tokens ou chaves no código nem em variáveis VITE_*.
+  Segredos ficam no arquivo .env, que está no .gitignore.
+- Valide no servidor, com Zod, tudo o que o usuário envia.
+- O servidor de desenvolvimento escuta só em localhost.
+- Não adicione dependências sem me dizer o nome, o motivo e a versão.
+- Não crie deploy automático, workflows com segredos nem acessos a servidores.
+- Depois de cada etapa, rode: bun run typecheck && bun run lint && bun run test
 ```
 
-Quando perguntar, escolha **bun** como gerenciador, **Tailwind CSS** e **ESLint**. Depois:
+🧠 O agente não guarda suas preferências de uma conversa para outra. Regras fixas impedem que ele "resolva" algo do jeito dele, como aconteceu neste projeto, em que um agente criou um deploy que entrava como `root` num servidor de outra pessoa.
+
+### 4.3 O ciclo de cada etapa
+
+```mermaid
+flowchart LR
+    P["1. Pedir<br/>uma etapa"] --> PL["2. Revisar<br/>o plano"]
+    PL --> E["3. Agente<br/>executa"]
+    E --> R["4. Revisar<br/>o diff"]
+    R --> T["5. Testar"]
+    T --> C["6. Commit"]
+    R -- "algo estranho" --> P
+    T -- "falhou" --> P
+```
+
+**Como revisar o diff** (no painel do Antigravity ou com `git diff`), três perguntas:
+
+1. Mudou **só** o que eu pedi?
+2. Apareceu alguma senha, endereço de servidor ou arquivo novo em `.github/`?
+3. Entrou alguma dependência nova no `package.json`? Qual e por quê?
+
+### 4.4 As etapas, com o pedido para o agente
+
+Cada etapa traz o **pedido** (copie e adapte), o **checkpoint** e o **gabarito**, o arquivo deste repositório para comparar com o que o agente fez.
+
+**Etapa 1: esqueleto**
+
+> Crie um projeto TanStack Start nesta pasta usando o comando oficial `npx @tanstack/cli@latest create`, com bun, Tailwind CSS e ESLint. Depois rode o servidor de desenvolvimento e me diga a URL.
+
+✅ A página inicial do template abre no navegador. Faça o primeiro commit:
 
 ```bash
-cd meu-site
 git init && git add -A && git commit -m "chore: scaffold TanStack Start app"
-bun run dev
 ```
 
-✅ A página inicial do template abre no navegador.
+> As versões mudam com o tempo. Um projeto novo pode vir com versões mais recentes que as deste repositório (por exemplo, Vite 8). Isso é normal: o conceito é o mesmo.
 
-### Etapa 4.2: organizar as pastas como no gabarito
+**Etapa 2: organizar as pastas**
 
-```bash
-mkdir -p src/components/site src/components/ui src/lib/__tests__ src/routes/api src/i18n e2e
-```
+> Organize o projeto assim: `src/routes` (páginas), `src/components/site` (partes do site), `src/components/ui` (peças básicas reutilizáveis), `src/lib` (lógica sem interface), `src/lib/__tests__` (testes) e `e2e` (testes no navegador). Não crie páginas ainda.
 
-🧠 Separar **telas** (`routes`), **peças visuais** (`components`) e **lógica** (`lib`) é o que mantém o projeto compreensível quando ele cresce.
+📖 **Gabarito:** a árvore do [Módulo 2.2](#22-mapa-das-pastas).
 
-### Etapa 4.3: sua primeira página
+**Etapa 3: primeira página**
 
-Crie `src/routes/about.tsx`:
+> Crie a página `/about` com título, descrição para SEO e um texto curto. Centralize as metatags numa função `pageHead()` em `src/lib/seo.ts`.
+
+Como deve ficar, de forma simplificada:
 
 ```tsx
 import { createFileRoute } from "@tanstack/react-router";
@@ -318,21 +389,17 @@ function AboutPage() {
 }
 ```
 
-📖 **Gabarito:** `src/routes/about.tsx` (usa `pageHead()` de `src/lib/seo.ts` para centralizar título, descrição, canonical e dados estruturados).
+📖 **Gabarito:** `src/routes/about.tsx`, `src/lib/seo.ts`.
 
-✅ http://localhost:8080/about (ou a porta do seu template) mostra a página.
+**Etapa 4: segundo idioma**
 
-### Etapa 4.4: segundo idioma
-
-1. Crie `src/i18n/context.tsx` com um `LocaleProvider` e um `useLocale()`.
-2. Espelhe as páginas em `src/routes/pt/`. Cada página PT envolve o conteúdo com `<LocaleProvider locale="pt">`.
-3. Os componentes leem `useLocale()` e escolhem o texto certo.
+> Adicione português. Crie `src/i18n/context.tsx` com `LocaleProvider` e `useLocale()`, espelhe as páginas em `src/routes/pt/` e faça os componentes escolherem o texto pelo idioma ativo. Adicione um seletor de idioma no cabeçalho.
 
 📖 **Gabarito:** `src/i18n/context.tsx`, `src/routes/pt/about.tsx`, `src/components/site/LangSwitch.tsx`.
 
-### Etapa 4.5: seu primeiro endpoint de API
+**Etapa 5: endpoint de saúde**
 
-Crie `src/routes/api/health.ts`:
+> Crie `GET /api/health` respondendo `{ "status": "ok", "timestamp": ... }`, sem expor detalhes internos.
 
 ```ts
 import { createFileRoute } from "@tanstack/react-router";
@@ -346,41 +413,54 @@ export const Route = createFileRoute("/api/health")({
 });
 ```
 
-✅ `curl http://localhost:8080/api/health` responde `{"status":"ok",...}`.
+✅ `curl http://localhost:8080/api/health` responde `{"status":"ok",...}` (use a porta que o seu projeto mostrar).
 
-### Etapa 4.6: formulário com validação
+**Etapa 6: formulário de contato**
 
-1. `bun add zod nodemailer`
-2. Em `src/routes/api/lead.ts`, defina o **schema** com Zod. Ele é o "contrato": o que não estiver no formato é recusado com `400`.
-3. Leia o corpo com limite de tamanho, aplique rate limit e envie por SMTP.
+> Crie o formulário de contato e o endpoint `POST /api/lead`. Regras: aceitar só JSON de até 32 KB; validar com Zod (e-mail, mensagem de 10 a 4000 caracteres, consentimento obrigatório); campo honeypot escondido contra robôs; limite de 8 envios por minuto por IP; enviar por SMTP com nodemailer, lendo host, usuário e senha **apenas de variáveis de ambiente**; nunca reenviar ao visitante o texto que ele digitou.
 
-📖 **Gabarito:** `src/routes/api/lead.ts`, `src/lib/http.ts`, `src/lib/rate-limit.ts`, `src/lib/mailer.ts`.
+🔍 **Revise com atenção:** a senha do SMTP só pode aparecer no `.env` (que você mesmo preenche, nunca no chat do agente) e no `.env.example` **sem valor**.
 
-🧠 **Regra de ouro:** valide **no servidor**. A validação no navegador é só conforto para o usuário: um atacante a ignora.
+📖 **Gabarito:** `src/routes/api/lead.ts`, `src/lib/http.ts`, `src/lib/rate-limit.ts`, `src/lib/mailer.ts`, `src/lib/sanitize.ts`.
 
-### Etapa 4.7: cabeçalhos de segurança
+**Etapa 7: cabeçalhos de segurança**
 
-Crie `src/server.ts` envolvendo o handler do TanStack e aplicando os cabeçalhos em toda resposta. Depois aponte o Vite para ele (`tanstackStart({ server: { entry: "server" } })`).
-
-📖 **Gabarito:** `src/server.ts`, `src/lib/security-headers.ts`, `vite.config.ts`.
+> Crie `src/server.ts` envolvendo o handler do TanStack Start e aplique em todas as respostas: Content-Security-Policy, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy, Permissions-Policy e HSTS quando estiver em HTTPS.
 
 ✅ `curl -I http://localhost:8080/` mostra `content-security-policy` e `x-frame-options: DENY`.
 
-### Etapa 4.8: testes
+📖 **Gabarito:** `src/server.ts`, `src/lib/security-headers.ts`, `vite.config.ts`.
 
-- **Unitários** (Vitest), para funções puras: `src/lib/__tests__/server-hardening.test.ts`.
-- **De navegador** (Playwright), abrindo cada página de verdade: `e2e/all-routes.spec.ts`.
+**Etapa 8: testes**
 
-```bash
-bun add -d vitest @playwright/test
-bunx playwright install chromium
-```
+> Crie testes unitários com Vitest para validação, rate limit e sanitização, e um teste Playwright que abre todas as páginas e falha se houver erro no console.
 
-### Etapa 4.9: verificação automática (CI)
+📖 **Gabarito:** `src/lib/__tests__/server-hardening.test.ts`, `e2e/all-routes.spec.ts`.
 
-Copie `.github/workflows/ci.yml` e `.github/dependabot.yml`. A partir daí, todo PR é verificado sozinho.
+⚠️ Se um teste falhar, peça ao agente para **corrigir o código**, não o teste. Agentes às vezes "resolvem" apagando ou afrouxando o teste.
 
-✅ **Checkpoint 4:** seu site tem duas páginas em dois idiomas, um endpoint validado, cabeçalhos de segurança, testes e CI verde.
+**Etapa 9: verificação automática (CI)**
+
+> Crie `.github/workflows/ci.yml` que só lê o repositório (`permissions: contents: read`), sem nenhum segredo, rodando em todo Pull Request: `bun install --frozen-lockfile`, `bun audit`, typecheck, lint, testes e build. Adicione também o Dependabot.
+
+📖 **Gabarito:** `.github/workflows/ci.yml`, `.github/dependabot.yml`.
+
+**Etapa 10: Dockerfile**
+
+> Crie um Dockerfile em duas etapas. Build em `node:22-slim` com Bun numa versão fixa; runtime em `node:22-slim` só com a pasta `.output`, rodando como usuário `node`, com `HOST=0.0.0.0`, `PORT=3000` e HEALTHCHECK em `/api/health`. Adicione à CI um job que constrói a imagem e testa o `/api/health`.
+
+📖 **Gabarito:** `Dockerfile`, `.dockerignore`, job `docker` em `.github/workflows/ci.yml`.
+
+🧠 **História real:** a primeira versão deste Dockerfile usava a imagem oficial do Bun, que não tem `npm`, e o script de build chama `npm`. O build funcionava no computador e **quebraria no servidor**. Ninguém tinha testado a imagem. Por isso a CI agora constrói e liga o container em todo Pull Request.
+
+✅ **Checkpoint 4:** seu site tem páginas em dois idiomas, um formulário validado no servidor, cabeçalhos de segurança, testes, CI verde e uma imagem Docker que a CI constrói.
+
+⚠️ **Erros comuns com IA**
+
+- Deixar o agente aprovar tudo sozinho (_Always Proceed_) e não ler o que mudou.
+- Pedir "faça o site inteiro" de uma vez: o resultado é difícil de revisar e de corrigir.
+- Colar senha ou token no chat do agente: fica no histórico da conversa.
+- Aceitar dependência que você não conhece. Pergunte ao agente o que ela faz e procure o pacote em https://www.npmjs.com.
 
 ---
 
@@ -388,17 +468,17 @@ Copie `.github/workflows/ci.yml` e `.github/dependabot.yml`. A partir daí, todo
 
 🎯 **Objetivo:** aprender com problemas **reais** encontrados na auditoria deste projeto em dezembro de 2026.
 
-| #   | Problema encontrado                                         | Por que era perigoso                                        | Como foi resolvido                                              | Onde ver                 |
-| --- | ----------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- | ------------------------ |
-| 1   | Dependências com falhas críticas (26 pacotes)               | XSS sem login e servidor derrubável                         | Atualização + `bun audit` na CI + Dependabot                    | `package.json`, `ci.yml` |
-| 2   | Confirmação automática repetia o texto do visitante         | Qualquer pessoa mandava phishing **pelo e-mail da empresa** | Desligada por padrão, texto fixo, 1 por destinatário a cada 24h | `src/routes/api/lead.ts` |
-| 3   | Rate limit lia o 1º IP do `X-Forwarded-For`                 | O atacante escolhe esse valor, então o limite não valia     | IP de fonte confiável, configurável                             | `src/lib/rate-limit.ts`  |
-| 4   | Corpo da requisição sem limite                              | Memória do servidor esgotável                               | Limite de 32 KB lido em streaming                               | `src/lib/http.ts`        |
-| 5   | Lockfile baixava pacotes de um espelho privado de terceiros | Cadeia de suprimentos fora do seu controle                  | Lockfile só do registro oficial do npm                          | `bunfig.toml`            |
-| 6   | Deploy automático como `root` para um servidor externo      | Quem tem escrita no repositório tem o servidor              | Removido; deploy é decisão de quem publica                      | Módulo 6                 |
-| 7   | Servidor de desenvolvimento aberto para a rede              | Outros na mesma Wi-Fi acessavam                             | Restrito a `localhost`                                          | `vite.config.ts`         |
-| 8   | E-mail pessoal nos commits                                  | Dado pessoal público e permanente                           | Histórico corrigido + e-mail noreply                            | Módulo 0.3               |
-| 9   | `.env` não estava no `.gitignore`                           | Um `git add .` publicaria a senha do SMTP                   | `.env` ignorado no git e no Docker                              | `.gitignore`             |
+| #   | Problema encontrado                                         | Por que era perigoso                                        | Como foi resolvido                                                       | Onde ver                 |
+| --- | ----------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------ |
+| 1   | Dependências com falhas críticas (26 pacotes)               | XSS sem login e servidor derrubável                         | Atualização + `bun audit` na CI + Dependabot                             | `package.json`, `ci.yml` |
+| 2   | Confirmação automática repetia o texto do visitante         | Qualquer pessoa mandava phishing **pelo e-mail da empresa** | Desligada por padrão, texto fixo, 1 por destinatário a cada 24h          | `src/routes/api/lead.ts` |
+| 3   | Rate limit lia o 1º IP do `X-Forwarded-For`                 | O atacante escolhe esse valor, então o limite não valia     | IP de fonte confiável, configurável                                      | `src/lib/rate-limit.ts`  |
+| 4   | Corpo da requisição sem limite                              | Memória do servidor esgotável                               | Limite de 32 KB lido em streaming                                        | `src/lib/http.ts`        |
+| 5   | Lockfile baixava pacotes de um espelho privado de terceiros | Cadeia de suprimentos fora do seu controle                  | Lockfile só do registro oficial do npm                                   | `bunfig.toml`            |
+| 6   | Deploy automático como `root` para um servidor externo      | Quem tem escrita no repositório tem o servidor              | Removido. No lugar, o Coolify busca o código com permissão só de leitura | Módulo 6                 |
+| 7   | Servidor de desenvolvimento aberto para a rede              | Outros na mesma Wi-Fi acessavam                             | Restrito a `localhost`                                                   | `vite.config.ts`         |
+| 8   | E-mail pessoal nos commits                                  | Dado pessoal público e permanente                           | Histórico corrigido + e-mail noreply                                     | Módulo 0.3               |
+| 9   | `.env` não estava no `.gitignore`                           | Um `git add .` publicaria a senha do SMTP                   | `.env` ignorado no git e no Docker                                       | `.gitignore`             |
 
 ### ✍️ Checklist antes de cada commit
 
@@ -418,32 +498,99 @@ Em `src/lib/sanitize.ts`, a função `safeGreetingName(firstName)` decide se o n
 
 ---
 
-## Módulo 6: publicar no seu próprio servidor
+## Módulo 6: publicar o seu site (Hostinger + Coolify ou Locaweb)
 
-🎯 **Objetivo:** colocar o site no ar num servidor que **você** controla.
+🎯 **Objetivo:** colocar o site no ar num servidor que **você** controla, com HTTPS e deploy automático a cada merge na `main`.
 
-🧠 **Por quê não existe deploy automático aqui:** quem publica precisa conhecer e controlar o servidor. Um pipeline que entra como `root` num servidor que você não reconhece é um risco, não uma conveniência.
+🧠 **O que é o Coolify:** um painel de código aberto que faz, no seu próprio servidor, o que serviços pagos como Vercel ou Heroku fazem: baixa o código do GitHub, constrói a imagem Docker, gera o certificado HTTPS e publica a nova versão a cada push. Você continua dono do servidor e dos dados.
 
-👣 **Passo a passo (VPS Linux)**
+🧠 **Por que este repositório não tem deploy próprio:** antes havia um workflow que entrava por SSH como `root` num servidor. Quem controlasse o repositório controlava o servidor. Com o Coolify, a direção se inverte: **o servidor busca o código** com uma permissão só de leitura, e nenhuma chave do servidor fica guardada no GitHub.
 
-1. **Usuário sem root:** `sudo adduser --disabled-password deploy`. SSH só com chave: `PasswordAuthentication no` e `PermitRootLogin no` em `/etc/ssh/sshd_config`.
-2. **Firewall:** `sudo ufw default deny incoming && sudo ufw allow 22/tcp && sudo ufw allow 80,443/tcp && sudo ufw enable`. Atrás do Cloudflare, restrinja 80/443 aos IPs dele (https://www.cloudflare.com/ips/).
-3. **Segredos fora do repositório:** `sudo install -m 600 /dev/null /etc/kindness/app.env` e preencha com as variáveis da [referência](#variáveis-de-ambiente).
-4. **Build e execução:**
-   ```bash
-   docker build -t kindness:$(git rev-parse --short HEAD) .
-   docker run -d --name kindness --restart unless-stopped \
-     --env-file /etc/kindness/app.env \
-     -e APP_COMMIT=$(git rev-parse HEAD) \
-     -p 127.0.0.1:3000:3000 \
-     kindness:$(git rev-parse --short HEAD)
-   ```
-   🧠 `127.0.0.1:3000` significa que a aplicação só aceita conexões **da própria máquina**. Quem fala com a internet é o proxy.
-5. **Proxy com HTTPS** (Caddy é o mais simples) encaminhando para `127.0.0.1:3000`.
-6. **E-mail do domínio:** publique **SPF, DKIM e DMARC** no DNS antes de ligar o SMTP.
-7. **Monitoramento:** um serviço de uptime consultando `GET /api/health`.
+### 6.1 Qual opção escolher
 
-✅ **Checkpoint 6:** `curl -I https://seu-dominio/` responde `200` com os cabeçalhos de segurança, e `curl http://IP-DO-SERVIDOR:3000` **não** responde (porta fechada para fora).
+|                                                    | **Hostinger VPS + Coolify** (recomendado)      | **Locaweb: Hospedagem de Sites**      | **Locaweb Cloud (VM)**                               |
+| -------------------------------------------------- | ---------------------------------------------- | ------------------------------------- | ---------------------------------------------------- |
+| Roda este projeto (formulários com servidor Node)? | ✅ Sim                                         | ❌ Não: só arquivos estáticos         | ✅ Sim                                               |
+| Deploy a cada push                                 | ✅ GitHub App do Coolify                       | ✅ GitHub Actions + FTP (só estático) | ✅ instalando o Coolify, ou ⚠️ Actions + SSH         |
+| HTTPS automático                                   | ✅ Coolify (Let's Encrypt)                     | ✅ do plano                           | ✅ com Coolify                                       |
+| Quem mantém o servidor                             | Você, com painel pronto                        | A Locaweb                             | Você                                                 |
+| Recursos mínimos                                   | 2 vCPU, 2 GB RAM, 30 GB (requisito do Coolify) | —                                     | 2 vCPU e 4 GB RAM (recomendação da Locaweb para SSR) |
+| Ideal para                                         | Sites com formulário, APIs, vários projetos    | Landing pages estáticas               | Quem já usa a Locaweb                                |
+
+> **Por que a Hospedagem de Sites da Locaweb não serve para este projeto:** o deploy pelo GitHub dela usa uma GitHub Action (`locaweb/ftp-deploy`) que **copia arquivos estáticos por FTP**, sem build e sem servidor Node ([guia oficial](https://www.locaweb.com.br/ajuda/wiki/deploy-automatico-como-publicar-seu-site-lovable-na-locaweb/)). As páginas até apareceriam, mas os formulários (`/api/lead` e `/api/partner-application`) não funcionariam.
+
+### 6.2 Caminho A: Hostinger + Coolify, passo a passo
+
+**Antes de começar:** um domínio com acesso ao DNS e o seu repositório no GitHub com a CI verde.
+
+**Etapa 1: criar o servidor.** No hPanel da Hostinger, contrate uma VPS (o Coolify pede no mínimo 2 vCPU e 2 GB de RAM) e escolha o sistema **Ubuntu 24.04 with Coolify**. Já tem uma VPS? Vá em **VPS → Manage → OS & Panel → Operating System → Change OS → OS with Panel → Coolify**. ⚠️ Trocar o sistema **apaga tudo** o que está no servidor.
+
+**Etapa 2: criar o administrador imediatamente.** Abra `http://IP-DO-SERVIDOR:3000` (no modelo da Hostinger o painel fica na porta 3000). **O primeiro acesso cria a conta de administrador**, então faça isso logo depois da instalação, antes que outra pessoa faça. No onboarding, escolha **localhost** (o site roda no mesmo servidor do painel). Depois ative a **autenticação em dois fatores** no seu perfil do Coolify.
+
+**Etapa 3: apontar o domínio.** No DNS do seu domínio, crie registros **A** para o IP do servidor:
+
+| Nome     | Tipo | Valor          | Para quê             |
+| -------- | ---- | -------------- | -------------------- |
+| `@`      | A    | IP do servidor | `meusite.com.br`     |
+| `www`    | A    | IP do servidor | `www.meusite.com.br` |
+| `painel` | A    | IP do servidor | o próprio Coolify    |
+
+Se o DNS estiver no Cloudflare, deixe esses registros como **DNS only** (nuvem cinza) até o primeiro certificado HTTPS sair.
+
+**Etapa 4: proteger o painel.** No Coolify, em **Settings**, defina o domínio da instância como `https://painel.meusite.com.br` e salve. Abra esse endereço e confirme que entra. Depois, no hPanel, abra o **firewall** da VPS e deixe entrar **apenas as portas 22, 80 e 443**. O painel deixa de ser acessível por `IP:3000`.
+
+**Etapa 5: conectar o GitHub (GitHub App).** No Coolify: **Sources → New source → GitHub App** → dê um nome → **Register with GitHub** → **Create GitHub App** → **Install Repositories** → escolha **Only select repositories** e marque **apenas** o repositório do site → **Install**.
+
+🧠 O GitHub App pede só **leitura** do conteúdo e dos metadados. Ele é o que permite o deploy a cada push e pode ser revogado a qualquer momento em https://github.com/settings/installations.
+
+**Etapa 6: criar a aplicação.** **Projects → + Add** (crie o projeto) → **+ New → Private Repository (with GitHub App)** → servidor **localhost** → escolha a source e o repositório → **Load Repository**. Preencha:
+
+| Campo          | Valor          |
+| -------------- | -------------- |
+| Branch         | `main`         |
+| Build pack     | **Dockerfile** |
+| Base directory | `/`            |
+| Port (exposes) | `3000`         |
+
+Deixe o campo de mapeamento de portas (_Ports Mappings_) **vazio**: quem fala com a internet é o proxy do Coolify.
+
+**Etapa 7: domínio e variáveis de ambiente.**
+
+- **Domains:** `https://meusite.com.br,https://www.meusite.com.br`
+- **Environment Variables:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `LEAD_INBOX`, `LEAD_AUTOREPLY=false` e `TRUSTED_IP_HEADER` (`x-real-ip` com o proxy do Coolify, ou `cf-connecting-ip` se o tráfego passar pelo proxy do Cloudflare).
+- As variáveis `VITE_*` (analytics) são usadas **durante o build**: marque-as como **Build Variable**. Elas vão para o navegador, então **nunca** coloque segredos nelas.
+
+**Etapa 8: publicar.** Clique em **Deploy** e acompanhe em **Deployment Logs**. Depois teste:
+
+```bash
+curl -I https://meusite.com.br/            # 200 + content-security-policy
+curl https://meusite.com.br/api/health     # {"status":"ok",...}
+```
+
+**Etapa 9: o dia a dia.** A partir de agora, todo merge na `main` publica sozinho. Com a proteção de branch do [Módulo 3](#módulo-3-organizar-o-trabalho-com-git), só chega à `main` código com CI verde, e portanto só esse código vai para o ar. Se uma versão der problema, o Coolify guarda as imagens anteriores para **rollback**.
+
+**Etapa 10: e-mail do domínio.** Antes de ligar o SMTP, publique **SPF, DKIM e DMARC** no DNS. Sem eles, os e-mails do formulário caem no spam ou podem ser falsificados em nome do seu domínio.
+
+✅ **Checkpoint 6:** `https://meusite.com.br` abre com cadeado, `/api/health` responde `ok`, o formulário entrega o e-mail, um merge na `main` aparece publicado alguns minutos depois e `http://IP-DO-SERVIDOR:3000` **não** responde mais.
+
+⚠️ **Erros comuns**
+
+- **Bad Gateway / 404:** porta errada (tem de ser `3000`) ou app escutando só em `127.0.0.1`. O Dockerfile já define `HOST=0.0.0.0`.
+- **"Mas o painel também usa a porta 3000!"** Não há conflito: o app roda numa rede interna do Docker, e só o proxy do Coolify (portas 80 e 443) fala com a internet. Por isso não se mapeia a porta do app.
+- **O certificado não sai:** o DNS ainda não propagou, ou o proxy do Cloudflare está ligado.
+- **Analytics não aparece:** as variáveis `VITE_*` não foram marcadas como _Build Variable_.
+
+### 6.3 Caminho B: Locaweb
+
+- **Site só estático** (sem formulário processado no servidor): a **Hospedagem de Sites** com GitHub Actions + FTP, conforme o [guia oficial](https://www.locaweb.com.br/ajuda/wiki/github-actions-ftp-hospedagem-compartilhada-locaweb/), é o caminho mais simples. **Não serve para este projeto.**
+- **Este projeto na Locaweb:** contrate uma VM no **Locaweb Cloud** com Ubuntu LTS e instale o Coolify com o script oficial:
+  ```bash
+  curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash
+  ```
+  Na instalação manual o painel abre em `http://IP-DO-SERVIDOR:8000`. Daí em diante, siga as **etapas 2 a 10 do Caminho A** (no firewall, feche a porta 8000 em vez da 3000).
+- **Sem painel:** a Locaweb também documenta um deploy com Docker + GitHub Actions por SSH ([guia oficial](https://www.locaweb.com.br/ajuda/wiki/deploy-de-aplicacoes-next-js-e-nuxt-js-ssr-no-locaweb-cloud/)). Ele exige guardar uma **chave SSH privada do servidor como secret no GitHub**, exatamente o modelo que foi removido deste projeto. Se for usar, crie uma chave exclusiva para isso e proteja a `main`. Prefira o Coolify.
+
+📚 **Fontes oficiais:** [Hostinger: modelo Coolify](https://www.hostinger.com/support/9615197-how-to-use-the-coolify-vps-template-at-hostinger/) · [Coolify: GitHub App](https://coolify.io/docs/applications/sources/github/app) · [Coolify: Dockerfile](https://coolify.io/docs/applications/build-packs/dockerfile) · [Locaweb: deploy de SSR no Cloud](https://www.locaweb.com.br/ajuda/wiki/deploy-de-aplicacoes-next-js-e-nuxt-js-ssr-no-locaweb-cloud/)
 
 ---
 
@@ -654,17 +801,17 @@ classDiagram
 
 ### Variáveis de ambiente
 
-| Variável                                        | Lida em       | Descrição                                                                |
-| ----------------------------------------------- | ------------- | ------------------------------------------------------------------------ |
-| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` | servidor      | Envio de e-mail. Sem elas o formulário responde `ok`, mas nada é enviado |
-| `SMTP_FROM`                                     | servidor      | Remetente (padrão `SMTP_USER`), autorizado no SPF/DKIM                   |
-| `LEAD_INBOX`                                    | servidor      | Caixa que recebe os contatos                                             |
-| `LEAD_AUTOREPLY`                                | servidor      | `true` liga a confirmação ao visitante (padrão `false`)                  |
-| `TRUSTED_IP_HEADER`                             | servidor      | `cf-connecting-ip` (Cloudflare), `x-real-ip` (nginx/Caddy) ou vazio      |
-| `APP_COMMIT` `APP_BUILT_AT`                     | servidor      | Versão exibida em `/api/health`                                          |
-| `PORT` `HOST`                                   | servidor      | Porta/endereço (dev: `localhost:8080`; produção: `3000`)                 |
-| `VITE_GTM_ID` / `VITE_GA_MEASUREMENT_ID`        | **navegador** | Analytics, só após consentimento                                         |
-| `VITE_GOOGLE_SITE_VERIFICATION`                 | **navegador** | Verificação do Search Console                                            |
+| Variável                                        | Lida em       | Descrição                                                                                       |
+| ----------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------- |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` | servidor      | Envio de e-mail. Sem elas o formulário responde `ok`, mas nada é enviado                        |
+| `SMTP_FROM`                                     | servidor      | Remetente (padrão `SMTP_USER`), autorizado no SPF/DKIM                                          |
+| `LEAD_INBOX`                                    | servidor      | Caixa que recebe os contatos                                                                    |
+| `LEAD_AUTOREPLY`                                | servidor      | `true` liga a confirmação ao visitante (padrão `false`)                                         |
+| `TRUSTED_IP_HEADER`                             | servidor      | `cf-connecting-ip` (Cloudflare), `x-real-ip` (nginx/Caddy) ou vazio                             |
+| `APP_COMMIT` `APP_BUILT_AT`                     | servidor      | Versão exibida em `/api/health`                                                                 |
+| `PORT` `HOST`                                   | servidor      | Porta/endereço (dev: `localhost:8080`; no container: `0.0.0.0:3000`, já definido no Dockerfile) |
+| `VITE_GTM_ID` / `VITE_GA_MEASUREMENT_ID`        | **navegador** | Analytics, só após consentimento                                                                |
+| `VITE_GOOGLE_SITE_VERIFICATION`                 | **navegador** | Verificação do Search Console                                                                   |
 
 Modelo completo em [`.env.example`](.env.example).
 
@@ -734,7 +881,9 @@ Este registro existe para que qualquer auditoria entenda **o que mudou, quando e
 **17/12/2026: recriação do repositório**
 
 - Antes da recriação, verificou-se: 0 forks, 0 estrelas, 0 observadores, nenhum arquivamento no Software Heritage ou no Wayback Machine e nenhuma cópia do código em outros repositórios públicos do GitHub.
-- O repositório anterior foi **preservado em modo privado** (não apagado), e este foi publicado com o histórico já corrigido.
+- O repositório anterior foi **preservado em modo privado** (não apagado), com o workflow de deploy desativado, e este foi publicado com o histórico já corrigido.
+- A credencial de acesso a um servidor de terceiros que estava cadastrada como secret no repositório anterior (`VPS_SSH_KEY`) foi **apagada** por decisão do titular. O valor nunca foi lido nem copiado.
+- O README passou a ser uma trilha para construir e publicar o próprio site com IA (Antigravity, Hostinger + Coolify ou Locaweb).
 
 **Preservação:** uma cópia integral do repositório original e do estado do GitHub foi preservada offline pelo titular antes de qualquer alteração, com cadeia de custódia e hashes SHA-256 (bundle original: `7a3d71e9550e42fffb08033c39d54f7806994f94767b0d013f757c45a293c0c7`), inclusive o mapa SHA antigo → novo dos 128 commits. Pode ser apresentada a um auditor autorizado.
 
