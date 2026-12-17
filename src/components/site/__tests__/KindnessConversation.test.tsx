@@ -5,9 +5,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { KindnessConversation } from "../KindnessConversation";
 import { track } from "@/lib/analytics";
 
-vi.mock("@/lib/analytics", () => ({
-  EMAIL_HREF: "mailto:kindness@kindnessinbusiness.co.uk",
-  WHATSAPP_URL: "https://wa.me/447454581866",
+// Partial mock: keep the real helpers (e.g. getValidatedUtmParams) and only
+// spy on `track`, so the test does not drift when the module gains exports.
+vi.mock(import("@/lib/analytics"), async (importOriginal) => ({
+  ...(await importOriginal()),
   track: vi.fn(),
 }));
 
@@ -62,7 +63,12 @@ describe("The Kindness Conversation", () => {
     fireEvent.click(whatsApp);
     expect(track).toHaveBeenCalledWith("whatsapp_click", { location: "kindness_conversation" });
 
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
     await user.type(screen.getByLabelText("Your professional email"), "leader@example.com");
+    // GDPR: submission requires explicit contact consent.
+    await user.click(screen.getByRole("checkbox", { name: /I consent to being contacted/i }));
     await user.click(screen.getByRole("button", { name: "Begin the conversation" }));
 
     expect(track).toHaveBeenCalledWith("guided_reflection_requested", {
@@ -70,8 +76,14 @@ describe("The Kindness Conversation", () => {
     });
     expect(track).toHaveBeenCalledWith("conversation_lead_submitted", {
       path: "Customer Experience",
-      email: "leader@example.com",
     });
+    // Privacy guard: the visitor's email must never be sent to analytics.
+    expect(JSON.stringify(vi.mocked(track).mock.calls)).not.toContain("leader@example.com");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/lead",
+      expect.objectContaining({ method: "POST" }),
+    );
+    vi.unstubAllGlobals();
 
     const emailLink = screen.getByRole("link", { name: /write to us directly/i });
     expect(emailLink).toHaveAttribute("href", "mailto:kindness@kindnessinbusiness.co.uk");
