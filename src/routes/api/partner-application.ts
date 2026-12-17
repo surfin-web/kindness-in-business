@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import nodemailer from "nodemailer";
 import { z } from "zod";
-import { logRouteError } from "@/lib/structured-logging";
+import { HttpError, jsonResponse, newRequestId, readJsonBody } from "@/lib/http";
+import { getMailConfig, getTransporter } from "@/lib/mailer";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { sanitizeText } from "@/lib/sanitize";
-
-const LEAD_INBOX = "kindness@kindnessinbusiness.co.uk";
+import { sanitizeText, singleLine } from "@/lib/sanitize";
+import { logRouteError } from "@/lib/structured-logging";
 
 const utmValue = z
   .string()
@@ -13,9 +12,10 @@ const utmValue = z
   .max(120)
   .regex(/^[a-zA-Z0-9 _./:+-]+$/);
 
+/** Contract of the Partner Programme application form. */
 const PartnerApplicationSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(254),
+  email: z.email().trim().max(254),
   phone: z.string().trim().min(5).max(40),
   country: z.string().trim().min(2).max(80),
   city: z.string().trim().min(2).max(80),
@@ -42,135 +42,118 @@ const PartnerApplicationSchema = z.object({
   message: z.string().trim().max(4000).optional().default(""),
   consent: z.literal(true),
   marketingConsent: z.boolean().optional().default(false),
+  /** Honeypot: hidden from humans; bots that fill it are silently dropped. */
   company_website: z.string().max(200).optional().default(""),
   utm: z
-    .object({
+    .strictObject({
       utm_source: utmValue.optional(),
       utm_medium: utmValue.optional(),
       utm_campaign: utmValue.optional(),
       utm_content: utmValue.optional(),
       utm_term: utmValue.optional(),
     })
-    .strict()
     .optional()
     .default({}),
-  ts: z.string().datetime().optional(),
+  ts: z.iso.datetime().optional(),
   source: z.literal("partner_programme").optional().default("partner_programme"),
 });
 
 type PartnerPayload = z.infer<typeof PartnerApplicationSchema>;
 
-async function sendPartnerEmail(payload: PartnerPayload, requestId: string): Promise<boolean> {
-  const host = process.env.SMTP_HOST;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const port = Number(process.env.SMTP_PORT ?? "465");
-  const to = process.env.LEAD_INBOX ?? LEAD_INBOX;
-
-  if (!host || !user || !pass) {
-    console.warn(`[api/partner-application] [${requestId}] SMTP not configured`);
-    return false;
-  }
-
-  const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-  });
-
-  const submittedAt = payload.ts ?? new Date().toISOString();
-  const lines = [
-    `Partner application — ${payload.fullName}`,
-    "",
-    `Name: ${payload.fullName}`,
-    `Email: ${payload.email}`,
-    `Phone: ${payload.phone}`,
-    `Location: ${payload.city}, ${payload.country}`,
-    `Preferred language: ${payload.preferredLanguage}`,
-    `Applying as: ${payload.applyingAs}`,
-    `Interested in: ${payload.interestedIn}`,
-    `Serves Brazilian/international clients: ${payload.servesClients}`,
-    `Audience: ${payload.audience.join(", ")}`,
-    `Registered company: ${payload.registeredCompany}`,
-    payload.financialAuthorisation
-      ? `Financial authorisation: ${payload.financialAuthorisation}`
-      : null,
-    "",
-    payload.message ? `Message:\n${payload.message}` : "Message: (none)",
-    "",
-    `Submitted: ${submittedAt}`,
-    `Request ID: ${requestId}`,
-    `Source: partner_programme`,
-  ].filter(Boolean);
-
-  await transporter.sendMail({
-    from: `"Kindness in Business" <${user}>`,
-    to,
-    replyTo: payload.email,
-    subject: `Partner programme application — ${payload.fullName}`,
-    text: lines.join("\n"),
-  });
-
-  return true;
-}
-
 export const Route = createFileRoute("/api/partner-application")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        const requestId = Math.random().toString(36).substring(7);
-        const ip = getClientIp(request);
-        const rate = checkRateLimit(`partner:${ip}`, { limit: 6, windowMs: 60_000 });
+        const requestId = newRequestId();
+        const rate = checkRateLimit(`partner:${getClientIp(request)}`, {
+          limit: 6,
+          windowMs: 60_000,
+        });
         if (!rate.allowed) {
-          return Response.json(
-            { ok: false, error: "Too many requests", requestId },
-            {
-              status: 429,
-              headers: {
-                "X-Request-ID": requestId,
-                "Retry-After": String(rate.retryAfterSec ?? 60),
-              },
-            },
-          );
+          return jsonResponse({ ok: false, error: "Too many requests" }, 429, requestId, {
+            "Retry-After": String(rate.retryAfterSec ?? 60),
+          });
         }
+
+        let application: PartnerPayload;
         try {
-          const raw = await request.json();
-          const payload = PartnerApplicationSchema.parse({
+          const raw = (await readJsonBody(request)) as Record<string, unknown> | null;
+          application = PartnerApplicationSchema.parse({
             ...raw,
-            fullName: sanitizeText(String(raw?.fullName ?? ""), 120),
+            fullName: singleLine(String(raw?.fullName ?? ""), 120),
+            phone: singleLine(String(raw?.phone ?? ""), 40),
+            country: singleLine(String(raw?.country ?? ""), 80),
+            city: singleLine(String(raw?.city ?? ""), 80),
             message: sanitizeText(String(raw?.message ?? ""), 4000),
           });
-          if (payload.company_website.trim()) {
-            return Response.json({ ok: true, requestId, spam: true });
-          }
-          console.log(`[api/partner-application] [${requestId}] application received`, {
-            interestedIn: payload.interestedIn,
-            applyingAs: payload.applyingAs,
-          });
-
-          let emailSent = false;
-          try {
-            emailSent = await sendPartnerEmail(payload, requestId);
-          } catch (mailError) {
-            console.error(`[api/partner-application] [${requestId}] email failed`, mailError);
-          }
-
-          return Response.json(
-            { ok: true, destination: LEAD_INBOX, requestId, emailSent },
-            { headers: { "X-Request-ID": requestId } },
-          );
         } catch (error) {
+          const status = error instanceof HttpError ? error.status : 400;
           logRouteError(error, {
             path: "/api/partner-application",
             module: "src/routes/api/partner-application.ts",
             requestId,
           });
-          return Response.json(
-            { ok: false, error: "Invalid application payload", requestId },
-            { status: 400, headers: { "X-Request-ID": requestId } },
+          return jsonResponse(
+            { ok: false, error: "Invalid application payload" },
+            status,
+            requestId,
           );
         }
+
+        if (application.company_website.trim()) {
+          return jsonResponse({ ok: true, emailSent: false }, 200, requestId);
+        }
+
+        console.log(`[api/partner-application] [${requestId}] application received`, {
+          interestedIn: application.interestedIn,
+          applyingAs: application.applyingAs,
+        });
+
+        const config = getMailConfig();
+        if (!config) {
+          console.warn(`[api/partner-application] [${requestId}] SMTP not configured`);
+          return jsonResponse({ ok: true, emailSent: false }, 200, requestId);
+        }
+
+        const a = application;
+        const lines = [
+          `Partner application — ${a.fullName}`,
+          "",
+          `Name: ${a.fullName}`,
+          `Email: ${a.email}`,
+          `Phone: ${a.phone}`,
+          `Location: ${a.city}, ${a.country}`,
+          `Preferred language: ${a.preferredLanguage}`,
+          `Applying as: ${a.applyingAs}`,
+          `Interested in: ${a.interestedIn}`,
+          `Serves Brazilian/international clients: ${a.servesClients}`,
+          `Audience: ${a.audience.map((x) => singleLine(x, 80)).join(", ")}`,
+          `Registered company: ${a.registeredCompany}`,
+          a.financialAuthorisation ? `Financial authorisation: ${a.financialAuthorisation}` : null,
+          `Marketing consent: ${a.marketingConsent ? "yes" : "no"}`,
+          "",
+          a.message ? `Message:\n${a.message}` : "Message: (none)",
+          "",
+          `Submitted: ${a.ts ?? new Date().toISOString()}`,
+          `Request ID: ${requestId}`,
+          "Source: partner_programme",
+        ].filter((line) => line !== null);
+
+        let emailSent = false;
+        try {
+          await getTransporter(config).sendMail({
+            from: { name: "Kindness in Business", address: config.from },
+            to: config.inbox,
+            replyTo: a.email,
+            subject: `Partner programme application — ${a.fullName}`,
+            text: lines.join("\n"),
+          });
+          emailSent = true;
+        } catch (error) {
+          console.error(`[api/partner-application] [${requestId}] email failed`, error);
+        }
+
+        return jsonResponse({ ok: true, emailSent }, 200, requestId);
       },
     },
   },
