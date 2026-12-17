@@ -1,6 +1,8 @@
 [install]
-# 24h supply-chain guard: skip package versions published less than a day ago.
+# Always resolve packages from the official public npm registry.
+registry = "https://registry.npmjs.org/"
+
+# Supply-chain guard: skip package versions published less than 24h ago.
+# Freshly published malicious versions are usually caught and pulled within
+# that window. Do not add exclusions without a documented reason.
 minimumReleaseAge = 86400
-# Each entry bypasses the 24h guard for one package — confirm with the user
-# before adding any.
-minimumReleaseAgeExcludes = ["@lovable.dev/vite-tanstack-config", "@lovable.dev/mcp-js"]

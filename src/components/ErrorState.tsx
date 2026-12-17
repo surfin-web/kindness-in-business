@@ -1,22 +1,27 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { AlertTriangle, RefreshCw, Home, Mail } from "lucide-react";
-import { reportLovableError } from "@/lib/lovable-error-reporting";
 
 interface ErrorStateProps {
-  error: Error;
+  /** Anything can be thrown in JS; the router types it as `unknown`. */
+  error: unknown;
   reset: () => void;
   title?: string;
   message?: string;
 }
 
+function toError(value: unknown): Error {
+  return value instanceof Error ? value : new Error(String(value));
+}
+
 export function ErrorState({
-  error,
+  error: thrown,
   reset,
   title = "An Unexpected Departure",
   message = "The request could not be completed as intended. Our systems have logged this occurrence for review.",
 }: ErrorStateProps) {
   const router = useRouter();
+  const error = toError(thrown);
 
   useEffect(() => {
     // Consistent logging format for monitoring
@@ -31,11 +36,9 @@ export function ErrorState({
     };
 
     console.error(`[CRITICAL_ERROR]`, errorLog);
-    reportLovableError(error, {
-      boundary: "global_error_boundary",
-      custom_data: errorLog,
-    });
-  }, [error]);
+    // Depend on the thrown value: `error` is re-created when a non-Error was thrown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thrown]);
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center bg-background px-6 py-12 text-center animate-in fade-in duration-700">
@@ -47,8 +50,8 @@ export function ErrorState({
         <h1 className="mb-4 font-serif text-3xl italic text-navy sm:text-4xl">{title}</h1>
         <p className="mb-8 text-muted-foreground leading-relaxed">{message}</p>
 
-        {((typeof process !== "undefined" && process.env.NODE_ENV === "development") ||
-          (typeof window !== "undefined" && window.location.hostname.includes("lovable.app"))) && (
+        {/* Technical details are shown only in local development, never in production. */}
+        {import.meta.env.DEV && (
           <div className="mb-8 max-w-2xl overflow-auto rounded-lg bg-red-50 p-4 text-left text-xs font-mono text-red-800 border border-red-100 space-y-2">
             <div>
               <p className="font-bold text-[10px] uppercase tracking-widest opacity-60">Error</p>

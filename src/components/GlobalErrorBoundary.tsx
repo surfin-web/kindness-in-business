@@ -1,6 +1,5 @@
 import React from "react";
 import { ErrorState } from "./ErrorState";
-import { reportLovableError } from "@/lib/lovable-error-reporting";
 
 interface State {
   error: Error | null;
@@ -29,10 +28,6 @@ export class GlobalErrorBoundary extends React.Component<{ children: React.React
       componentStack: info.componentStack,
       url: typeof window !== "undefined" ? window.location.href : "ssr",
       ts: new Date().toISOString(),
-    });
-    reportLovableError(error, {
-      boundary: "global_error_boundary",
-      componentStack: info.componentStack,
     });
   }
 
