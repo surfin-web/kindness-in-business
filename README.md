@@ -1,35 +1,118 @@
-# Kindness in Business — site institucional
+# Kindness in Business: site institucional + trilha de aprendizado
 
-Site bilíngue (inglês / português do Brasil) da consultoria **Kindness in Business**, de Londres, que trabalha a confiança nos negócios entre a Europa e o Brasil. O site tem conteúdo institucional, páginas de serviço (certificado digital no exterior, plataformas seguras, programa de parceiros), uma experiência guiada (_The Kindness Conversation_) e dois formulários que enviam contatos por e-mail.
+Este repositório tem dois papéis:
 
-| | |
-|---|---|
-| **Tipo** | Site institucional B2B com renderização no servidor (SSR) e API mínima de formulários |
-| **Stack** | TanStack Start 1.168 · React 19 · Vite 7 · Tailwind CSS 4 · shadcn/ui (Radix) · Nitro (servidor Node) · Zod 4 · Nodemailer 10 |
-| **Runtime** | Node.js ≥ 22.12 · gerenciador de pacotes Bun 1.3 |
-| **Banco de dados** | Nenhum. Os contatos não ficam armazenados: são entregues por e-mail |
-| **Estado** | Em produção desde jun/2026 · auditado e endurecido em dez/2026 ([Registro de integridade](#9-registro-de-integridade-e-auditoria)) |
+1. **Um site real em produção:** o site bilíngue (inglês / português) da consultoria _Kindness in Business_, de Londres.
+2. **Um material de estudo:** um guia passo a passo para você aprender a **organizar-se** como desenvolvedor, **entender** um projeto web moderno e **refazê-lo do zero** com segurança.
+
+> 💡 **Como usar este guia:** siga os módulos em ordem. Cada um tem um **🎯 objetivo**, o **🧠 porquê**, o **👣 passo a passo**, um **✅ checkpoint** ("você terminou quando…") e os **⚠️ erros comuns**. Não pule o checkpoint: ele garante que a base está firme antes de seguir.
 
 ---
 
-## Sumário
+## 🗺️ Mapa da trilha
 
-1. [Arquitetura](#1-arquitetura)
-2. [Schema: contratos da API e dados](#2-schema-contratos-da-api-e-dados)
-3. [Estrutura do repositório](#3-estrutura-do-repositório)
-4. [Como usar este repositório](#4-como-usar-este-repositório)
-5. [Publicar no seu próprio servidor](#5-publicar-no-seu-próprio-servidor)
-6. [Conectar repositório, Antigravity e servidor via MCP](#6-conectar-repositório-antigravity-e-servidor-via-mcp-passo-a-passo)
-7. [Segurança](#7-segurança)
-8. [Evolução e aprendizados](#8-evolução-e-aprendizados)
-9. [Registro de integridade e auditoria](#9-registro-de-integridade-e-auditoria)
-10. [Conteúdo de terceiros e licença](#10-conteúdo-de-terceiros-e-licença)
+| Módulo                                                             | Tema              | Você vai aprender                                         | Tempo    |
+| ------------------------------------------------------------------ | ----------------- | --------------------------------------------------------- | -------- |
+| [0](#módulo-0-organize-se-antes-de-escrever-código)                | Organização       | Pastas, contas, identidade do git, ferramentas            | 30 min   |
+| [1](#módulo-1-rodar-o-projeto-na-sua-máquina)                      | Primeiro contato  | Clonar, instalar e rodar o site                           | 20 min   |
+| [2](#módulo-2-entender-como-o-projeto-funciona)                    | Arquitetura       | Como uma página e um formulário funcionam por dentro      | 45 min   |
+| [3](#módulo-3-organizar-o-trabalho-com-git)                        | Fluxo de trabalho | Branches, commits, Pull Requests e CI                     | 40 min   |
+| [4](#módulo-4-refazer-o-projeto-do-zero)                           | Refazer do zero   | Recriar um site igual, etapa por etapa                    | 3–5 h    |
+| [5](#módulo-5-segurança-na-prática)                                | Segurança         | Os erros reais encontrados aqui e como evitá-los          | 1 h      |
+| [6](#módulo-6-publicar-no-seu-próprio-servidor)                    | Publicação        | Colocar no ar num servidor seu                            | 1–2 h    |
+| [7](#módulo-7-conectar-repositório-antigravity-e-servidor-via-mcp) | IA + MCP          | Ligar o Antigravity ao GitHub e ao servidor com segurança | 1 h      |
+| [📚](#-referência-técnica)                                         | Referência        | Arquitetura, schema da API, variáveis, scripts            | consulta |
 
 ---
 
-## 1. Arquitetura
+## Módulo 0: organize-se antes de escrever código
 
-### 1.1 Visão geral
+🎯 **Objetivo:** deixar sua máquina e suas contas prontas, organizadas e sem vazar dados pessoais.
+
+🧠 **Por quê:** a maior parte dos problemas encontrados na auditoria deste projeto **não estava no código**. Estava na organização: e-mail pessoal gravado em commits públicos, deploy feito por uma ferramenta sem que o dono soubesse, chaves de acesso espalhadas. Organização é a primeira camada de segurança.
+
+### 0.1 Uma pasta para todos os projetos
+
+```bash
+mkdir -p ~/projetos
+cd ~/projetos
+```
+
+Regra simples: **todo código fica em `~/projetos/<nome-do-projeto>`**. Nada na Área de Trabalho nem em Downloads.
+
+### 0.2 Contas e proteção
+
+1. **GitHub com autenticação em dois fatores (2FA):** Settings → Password and authentication → _Enable two-factor authentication_.
+2. **Gerenciador de senhas** (Bitwarden, 1Password ou o do seu sistema). Senhas e tokens **nunca** ficam em arquivos de texto soltos.
+3. **E-mail privado no GitHub:** Settings → Emails → marque _Keep my email addresses private_ e _Block command line pushes that expose my email_. Anote o endereço que aparece no formato `12345678+seu-usuario@users.noreply.github.com`.
+
+### 0.3 Identidade do git (o passo que quase todo mundo erra)
+
+Todo commit grava **nome e e-mail** do autor, e num repositório público isso fica visível para sempre. Configure o e-mail _noreply_:
+
+```bash
+git config --global user.name  "seu-usuario-do-github"
+git config --global user.email "12345678+seu-usuario@users.noreply.github.com"
+git config --global init.defaultBranch main
+```
+
+### 0.4 Ferramentas
+
+| Ferramenta           | Para quê                                  | Como instalar                                                            | Verificar           |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------------------------ | ------------------- |
+| **nvm + Node.js 22** | Rodar JavaScript fora do navegador        | https://github.com/nvm-sh/nvm → `nvm install 22 && nvm alias default 22` | `node -v` (≥ 22.12) |
+| **Bun 1.3**          | Instalar pacotes e rodar scripts (rápido) | `npm i -g bun@1.3`                                                       | `bun --version`     |
+| **Git**              | Controle de versões                       | já vem no macOS/Linux                                                    | `git --version`     |
+| **GitHub CLI**       | Usar o GitHub pelo terminal               | https://cli.github.com → `gh auth login`                                 | `gh auth status`    |
+| **Editor**           | Escrever código                           | VS Code ou Google Antigravity                                            | —                   |
+
+✅ **Checkpoint 0:** você terminou quando `node -v` mostra v22, `bun --version` mostra 1.3.x e `git config user.email` mostra um endereço **noreply**.
+
+⚠️ **Erros comuns**
+
+- Node 20 ou anterior: o Vite 7 não roda. Use `nvm use 22`.
+- Esquecer o e-mail noreply e commitar com o pessoal. Corrigir depois exige reescrever o histórico.
+
+---
+
+## Módulo 1: rodar o projeto na sua máquina
+
+🎯 **Objetivo:** ver o site funcionando em `http://localhost:8080`.
+
+👣 **Passo a passo**
+
+```bash
+cd ~/projetos
+git clone https://github.com/surfin-web/kindness-in-business.git
+cd kindness-in-business
+
+bun install --frozen-lockfile   # instala exatamente as versões do bun.lock
+cp .env.example .env            # configuração local (o .env NUNCA vai para o git)
+bun run dev                     # sobe o servidor de desenvolvimento
+```
+
+Abra http://localhost:8080 e navegue pelas páginas, inclusive a versão em português em http://localhost:8080/pt.
+
+🧠 **O que cada comando fez**
+
+- `git clone` copia o repositório **com todo o histórico** para a sua máquina.
+- `bun install --frozen-lockfile` instala as dependências **sem mudar versões**. O `bun.lock` é a "foto" exata das bibliotecas testadas.
+- `bun run dev` roda o script `dev` do `package.json`. Ele só aceita conexões da sua própria máquina (`localhost`), não da rede.
+
+✅ **Checkpoint 1:** a home abre, você troca de idioma no cabeçalho, e `bun run test` mostra todos os testes passando.
+
+⚠️ **Erros comuns**
+
+- `bun: command not found` → refaça o passo 0.4.
+- Porta 8080 ocupada → `PORT=8081 bun run dev`.
+
+---
+
+## Módulo 2: entender como o projeto funciona
+
+🎯 **Objetivo:** saber o caminho que uma página e um formulário percorrem, e onde cada coisa fica.
+
+### 2.1 A visão geral
 
 ```mermaid
 flowchart LR
@@ -48,13 +131,33 @@ flowchart LR
     V -. "só após consentimento" .-> GA["Google Tag Manager / GA4"]
 ```
 
-**Princípios do desenho**
+🧠 **Conceitos-chave, em linguagem simples**
 
-- **Sem estado e sem banco.** Nada de dados pessoais fica armazenado no servidor. O contato vai direto para a caixa de entrada por SMTP, e os logs registram apenas metadados (tamanho da mensagem, origem, chaves UTM), nunca nome, e-mail ou texto.
-- **Segredos só em tempo de execução.** As credenciais SMTP vêm de variáveis de ambiente do servidor. Só variáveis com prefixo `VITE_` (IDs públicos de analytics) entram no bundle do navegador.
-- **Agnóstico de hospedagem.** O build gera um servidor Node autocontido (`.output/server/index.mjs`) que roda em qualquer VPS, PaaS ou container. O repositório **não contém** endereço de servidor, chave de acesso nem pipeline de deploy.
+- **SSR (renderização no servidor):** o servidor monta o HTML da página antes de enviá-lo. O visitante vê o conteúdo mais rápido, e o Google consegue ler o texto.
+- **Hidratação:** depois que o HTML chega, o React "acorda" a página no navegador e ela passa a responder a cliques.
+- **Rota por arquivo:** cada arquivo em `src/routes/` vira um endereço. `src/routes/about.tsx` → `/about`; `src/routes/pt/about.tsx` → `/pt/about`.
+- **API:** arquivos em `src/routes/api/` respondem a requisições de formulários (sem HTML).
+- **Sem banco de dados:** o contato não fica guardado no servidor. Ele é enviado por e-mail e só os metadados vão para o log.
 
-### 1.2 Fluxo de um contato (`POST /api/lead`)
+### 2.2 Mapa das pastas
+
+```text
+src/
+├── server.ts            ← porta de entrada: aplica cabeçalhos de segurança em tudo
+├── routes/              ← cada arquivo = uma página (EN na raiz, PT em /pt)
+│   └── api/             ← endpoints dos formulários + /api/health
+├── components/
+│   ├── site/            ← partes do site (Header, Footer, formulários, seções)
+│   └── ui/              ← peças básicas reutilizáveis (botão, input, diálogo)
+├── lib/                 ← lógica sem interface: segurança, e-mail, SEO, analytics
+│   └── __tests__/       ← testes unitários
+├── i18n/                ← idioma ativo (LocaleProvider / useLocale)
+└── routeTree.gen.ts     ← GERADO automaticamente: nunca edite à mão
+e2e/                     ← testes que abrem um navegador de verdade
+.github/                 ← CI (verificação automática) e Dependabot
+```
+
+### 2.3 O caminho de um formulário de contato
 
 ```mermaid
 sequenceDiagram
@@ -84,74 +187,424 @@ sequenceDiagram
     A-->>B: 200 { ok, emailSent, requestId }
 ```
 
-### 1.3 Pipeline de qualidade (CI)
+### 🏋️ Exercícios
 
-```mermaid
-flowchart LR
-    PR["Push / Pull Request"] --> I["bun install<br/>--frozen-lockfile"]
-    I --> AU["bun audit<br/>high/critical = falha"]
-    AU --> T["typecheck"] --> L["lint"] --> U["testes unitários"] --> RC["compilação das rotas"] --> BD["build de produção"]
-```
+1. Descubra em qual arquivo está o título da página `/about`. _Dica: comece por `src/routes/about.tsx` e siga o `PAGE_META`._
+2. Com o site rodando, execute `curl -i http://localhost:8080/api/health` e identifique os cabeçalhos de segurança da resposta.
+3. Envie um formulário inválido e veja o erro: `curl -i -X POST http://localhost:8080/api/lead -H 'content-type: application/json' -d '{}'`.
 
-O workflow de CI tem permissão **somente leitura**, não guarda segredos e **não faz deploy**. As Actions estão fixadas por SHA de commit, e o Dependabot abre PRs semanais para a branch `dev`.
+✅ **Checkpoint 2:** você consegue explicar, sem olhar, o que acontece desde o clique em "Enviar" até o e-mail chegar.
 
 ---
 
-## 2. Schema: contratos da API e dados
+## Módulo 3: organizar o trabalho com Git
 
-### 2.1 Endpoints
+🎯 **Objetivo:** trabalhar sem nunca quebrar a versão que está no ar.
 
-| Método | Rota | Finalidade | Limite | Respostas |
-|---|---|---|---|---|
-| `POST` | `/api/lead` | Contato e _Kindness Conversation_ | 8/min por IP · corpo ≤ 32 KB | `200` `400` `413` `415` `429` |
-| `POST` | `/api/partner-application` | Candidatura ao programa de parceiros | 6/min por IP · corpo ≤ 32 KB | `200` `400` `413` `415` `429` |
-| `GET` / `HEAD` | `/api/health` | Verificação de disponibilidade (uptime) | — | `200` |
-| `GET` | `/sitemap.xml` | Mapa do site para buscadores | — | `200` |
+🧠 **Por quê:** a `main` é o que está em produção. Se todo mundo commitar direto nela, um erro vai para o ar na hora. Com branches e Pull Requests, cada mudança passa por verificação antes.
 
-**Resposta padrão** (todas as rotas `/api/*` incluem `X-Request-ID` e `Cache-Control: no-store`):
+### 3.1 O modelo de branches
 
-```jsonc
-// sucesso
-{ "ok": true, "emailSent": true, "requestId": "3b5d5453-7143-4850-a6dd-ce2a7de03d15" }
-// erro
-{ "ok": false, "error": "Invalid lead payload", "requestId": "…" }
+```mermaid
+gitGraph
+    commit id: "versão no ar"
+    branch dev
+    checkout dev
+    commit id: "integração"
+    branch feat/novo-texto
+    checkout feat/novo-texto
+    commit id: "feat(home): ..."
+    commit id: "test: ..."
+    checkout dev
+    merge feat/novo-texto
+    checkout main
+    merge dev tag: "release"
 ```
 
-### 2.2 `LeadPayload` (`POST /api/lead`)
+| Branch        | Papel                    | Quem escreve                       |
+| ------------- | ------------------------ | ---------------------------------- |
+| `main`        | Produção                 | Só recebe merge da `dev` via PR    |
+| `dev`         | Integração das novidades | Só recebe merge de `feat/*` via PR |
+| `feat/<tema>` | Seu trabalho do dia      | Você                               |
 
-| Campo | Tipo | Obrigatório | Regras |
-|---|---|---|---|
-| `email` | string | ✅ | e-mail válido, ≤ 254 |
-| `message` | string | ✅ | 10–4000 caracteres, sem caracteres de controle |
-| `consent` | `true` | ✅ | consentimento explícito (GDPR/LGPD) |
-| `firstName` / `lastName` | string | — | ≤ 80, linha única |
-| `marketingConsent` | boolean | — | padrão `false` |
-| `source` | `"contact"` \| `"kindness_conversation"` | — | padrão `"contact"` |
-| `reflectionPath` | string | — | ≤ 120 |
-| `utm` | objeto estrito | — | `utm_source/medium/campaign/content/term`, `[a-zA-Z0-9 _./:+-]`, ≤ 120 |
-| `ts` | string ISO 8601 | — | data/hora do envio |
-| `company_website` | string | — | **honeypot**: se vier preenchido, o envio é descartado |
+### 3.2 Mensagens de commit
 
-### 2.3 `PartnerApplication` (`POST /api/partner-application`)
+Formato: `tipo(escopo): o que mudou`, curto e no imperativo.
 
-| Campo | Tipo | Regras |
-|---|---|---|
-| `fullName` | string | 2–120, linha única |
-| `email` | string | e-mail válido |
-| `phone` | string | 5–40 |
-| `country`, `city` | string | 2–80 |
-| `preferredLanguage` | enum | `English` · `Portuguese` · `Spanish` · `Other` |
-| `applyingAs` | enum | `Individual` · `Company` · `Consultant` · `Professional services firm` · `Community or network owner` |
-| `interestedIn` | enum | `Digital Certificate Partner` · `Business Solutions Introducer` · `Secure Platform Partner` · `Not sure yet` |
-| `servesClients` | enum | `Yes` · `No` |
-| `audience` | string[] | 1–8 itens, cada um ≤ 80 |
-| `registeredCompany` | enum | `Yes` · `No` · `In progress` |
-| `financialAuthorisation` | enum (opcional) | `Yes` · `No` · `I only want to introduce leads` · `Not sure` |
-| `message` | string (opcional) | ≤ 4000 |
-| `consent` | `true` | obrigatório |
-| `marketingConsent`, `utm`, `ts`, `company_website` | — | iguais ao `LeadPayload` |
+| Tipo                               | Quando usar                              | Exemplo                              |
+| ---------------------------------- | ---------------------------------------- | ------------------------------------ |
+| `feat`                             | Funcionalidade nova                      | `feat(contact): add phone field`     |
+| `fix`                              | Correção de bug                          | `fix(api): reject bodies over 32 KB` |
+| `docs`                             | Documentação                             | `docs: explain deploy steps`         |
+| `test`                             | Testes                                   | `test: cover partner form`           |
+| `chore` / `build` / `ci` / `style` | Manutenção, dependências, CI, formatação | `build(deps): bump vite`             |
 
-### 2.4 Modelo de dados (fluxo, sem persistência)
+### 3.3 O ciclo completo (faça uma vez agora)
+
+```bash
+git checkout dev && git pull                 # 1. parta da dev atualizada
+git checkout -b feat/meu-primeiro-ajuste     # 2. crie sua branch
+# 3. edite um texto qualquer em src/components/site/
+bun run typecheck && bun run lint && bun run test   # 4. verifique antes
+git add -p                                   # 5. revise pedaço por pedaço o que vai entrar
+git commit -m "feat(home): adjust hero copy"  # 6. commite
+git push -u origin feat/meu-primeiro-ajuste   # 7. envie
+gh pr create --base dev --fill                # 8. abra o Pull Request
+```
+
+Ao abrir o PR, a **CI** (`.github/workflows/ci.yml`) roda sozinha: auditoria de dependências, tipos, lint, testes e build. Só faça o merge com tudo ✅.
+
+✅ **Checkpoint 3:** você abriu um PR para a `dev` e a CI ficou verde.
+
+⚠️ **Erros comuns**
+
+- `git add .` sem olhar: é assim que um `.env` com senha vai parar no GitHub. Prefira `git add -p` ou `git status` antes.
+- Trabalhar direto na `main`.
+
+---
+
+## Módulo 4: refazer o projeto do zero
+
+🎯 **Objetivo:** construir um site com a mesma arquitetura, usando este repositório como **gabarito**.
+
+🧠 **Por quê:** ler código ensina; reconstruir fixa. A cada etapa, compare o que você fez com o arquivo indicado como _gabarito_.
+
+> As versões das bibliotecas mudam com o tempo. Um projeto novo pode vir com versões mais recentes que as deste repositório (por exemplo, Vite 8). Isso é normal: o conceito é o mesmo.
+
+### Etapa 4.1: criar o esqueleto
+
+```bash
+cd ~/projetos
+npx @tanstack/cli@latest create meu-site
+```
+
+Quando perguntar, escolha **bun** como gerenciador, **Tailwind CSS** e **ESLint**. Depois:
+
+```bash
+cd meu-site
+git init && git add -A && git commit -m "chore: scaffold TanStack Start app"
+bun run dev
+```
+
+✅ A página inicial do template abre no navegador.
+
+### Etapa 4.2: organizar as pastas como no gabarito
+
+```bash
+mkdir -p src/components/site src/components/ui src/lib/__tests__ src/routes/api src/i18n e2e
+```
+
+🧠 Separar **telas** (`routes`), **peças visuais** (`components`) e **lógica** (`lib`) é o que mantém o projeto compreensível quando ele cresce.
+
+### Etapa 4.3: sua primeira página
+
+Crie `src/routes/about.tsx`:
+
+```tsx
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/about")({
+  head: () => ({ meta: [{ title: "Sobre | Meu Site" }] }),
+  component: AboutPage,
+});
+
+function AboutPage() {
+  return (
+    <main className="mx-auto max-w-3xl px-6 py-24">
+      <h1 className="text-4xl font-serif">Sobre nós</h1>
+      <p className="mt-4 text-muted-foreground">Texto da página.</p>
+    </main>
+  );
+}
+```
+
+📖 **Gabarito:** `src/routes/about.tsx` (usa `pageHead()` de `src/lib/seo.ts` para centralizar título, descrição, canonical e dados estruturados).
+
+✅ http://localhost:8080/about (ou a porta do seu template) mostra a página.
+
+### Etapa 4.4: segundo idioma
+
+1. Crie `src/i18n/context.tsx` com um `LocaleProvider` e um `useLocale()`.
+2. Espelhe as páginas em `src/routes/pt/`. Cada página PT envolve o conteúdo com `<LocaleProvider locale="pt">`.
+3. Os componentes leem `useLocale()` e escolhem o texto certo.
+
+📖 **Gabarito:** `src/i18n/context.tsx`, `src/routes/pt/about.tsx`, `src/components/site/LangSwitch.tsx`.
+
+### Etapa 4.5: seu primeiro endpoint de API
+
+Crie `src/routes/api/health.ts`:
+
+```ts
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/api/health")({
+  server: {
+    handlers: {
+      GET: async () => Response.json({ status: "ok", timestamp: new Date().toISOString() }),
+    },
+  },
+});
+```
+
+✅ `curl http://localhost:8080/api/health` responde `{"status":"ok",...}`.
+
+### Etapa 4.6: formulário com validação
+
+1. `bun add zod nodemailer`
+2. Em `src/routes/api/lead.ts`, defina o **schema** com Zod. Ele é o "contrato": o que não estiver no formato é recusado com `400`.
+3. Leia o corpo com limite de tamanho, aplique rate limit e envie por SMTP.
+
+📖 **Gabarito:** `src/routes/api/lead.ts`, `src/lib/http.ts`, `src/lib/rate-limit.ts`, `src/lib/mailer.ts`.
+
+🧠 **Regra de ouro:** valide **no servidor**. A validação no navegador é só conforto para o usuário: um atacante a ignora.
+
+### Etapa 4.7: cabeçalhos de segurança
+
+Crie `src/server.ts` envolvendo o handler do TanStack e aplicando os cabeçalhos em toda resposta. Depois aponte o Vite para ele (`tanstackStart({ server: { entry: "server" } })`).
+
+📖 **Gabarito:** `src/server.ts`, `src/lib/security-headers.ts`, `vite.config.ts`.
+
+✅ `curl -I http://localhost:8080/` mostra `content-security-policy` e `x-frame-options: DENY`.
+
+### Etapa 4.8: testes
+
+- **Unitários** (Vitest), para funções puras: `src/lib/__tests__/server-hardening.test.ts`.
+- **De navegador** (Playwright), abrindo cada página de verdade: `e2e/all-routes.spec.ts`.
+
+```bash
+bun add -d vitest @playwright/test
+bunx playwright install chromium
+```
+
+### Etapa 4.9: verificação automática (CI)
+
+Copie `.github/workflows/ci.yml` e `.github/dependabot.yml`. A partir daí, todo PR é verificado sozinho.
+
+✅ **Checkpoint 4:** seu site tem duas páginas em dois idiomas, um endpoint validado, cabeçalhos de segurança, testes e CI verde.
+
+---
+
+## Módulo 5: segurança na prática
+
+🎯 **Objetivo:** aprender com problemas **reais** encontrados na auditoria deste projeto em dezembro de 2026.
+
+| #   | Problema encontrado                                         | Por que era perigoso                                        | Como foi resolvido                                              | Onde ver                 |
+| --- | ----------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- | ------------------------ |
+| 1   | Dependências com falhas críticas (26 pacotes)               | XSS sem login e servidor derrubável                         | Atualização + `bun audit` na CI + Dependabot                    | `package.json`, `ci.yml` |
+| 2   | Confirmação automática repetia o texto do visitante         | Qualquer pessoa mandava phishing **pelo e-mail da empresa** | Desligada por padrão, texto fixo, 1 por destinatário a cada 24h | `src/routes/api/lead.ts` |
+| 3   | Rate limit lia o 1º IP do `X-Forwarded-For`                 | O atacante escolhe esse valor, então o limite não valia     | IP de fonte confiável, configurável                             | `src/lib/rate-limit.ts`  |
+| 4   | Corpo da requisição sem limite                              | Memória do servidor esgotável                               | Limite de 32 KB lido em streaming                               | `src/lib/http.ts`        |
+| 5   | Lockfile baixava pacotes de um espelho privado de terceiros | Cadeia de suprimentos fora do seu controle                  | Lockfile só do registro oficial do npm                          | `bunfig.toml`            |
+| 6   | Deploy automático como `root` para um servidor externo      | Quem tem escrita no repositório tem o servidor              | Removido; deploy é decisão de quem publica                      | Módulo 6                 |
+| 7   | Servidor de desenvolvimento aberto para a rede              | Outros na mesma Wi-Fi acessavam                             | Restrito a `localhost`                                          | `vite.config.ts`         |
+| 8   | E-mail pessoal nos commits                                  | Dado pessoal público e permanente                           | Histórico corrigido + e-mail noreply                            | Módulo 0.3               |
+| 9   | `.env` não estava no `.gitignore`                           | Um `git add .` publicaria a senha do SMTP                   | `.env` ignorado no git e no Docker                              | `.gitignore`             |
+
+### ✍️ Checklist antes de cada commit
+
+- [ ] `git status` não mostra `.env`, chaves (`*.pem`, `id_*`) nem arquivos estranhos.
+- [ ] Nenhum segredo em variáveis `VITE_*`: elas vão para o navegador.
+- [ ] Entrada do usuário validada **no servidor**.
+- [ ] Nada que o visitante digitou é reenviado para terceiros sem controle.
+- [ ] `bun audit` sem vulnerabilidades altas.
+
+### 🏋️ Exercício de segurança (há um `TODO` real no código)
+
+Em `src/lib/sanitize.ts`, a função `safeGreetingName(firstName)` decide se o nome do visitante pode aparecer na confirmação ("Dear Ana,"). Hoje ela sempre devolve `null` (saudação genérica), o comportamento mais seguro. Implemente uma versão que:
+
+- aceite letras com acento, hífen e apóstrofo ("João", "Ana-Lu", "D'Ávila"), usando a regex `\p{L}` com a flag `u`;
+- recuse links, números, `@` e textos longos;
+- passe nos testes de `src/lib/__tests__/server-hardening.test.ts` (`bun run test`).
+
+---
+
+## Módulo 6: publicar no seu próprio servidor
+
+🎯 **Objetivo:** colocar o site no ar num servidor que **você** controla.
+
+🧠 **Por quê não existe deploy automático aqui:** quem publica precisa conhecer e controlar o servidor. Um pipeline que entra como `root` num servidor que você não reconhece é um risco, não uma conveniência.
+
+👣 **Passo a passo (VPS Linux)**
+
+1. **Usuário sem root:** `sudo adduser --disabled-password deploy`. SSH só com chave: `PasswordAuthentication no` e `PermitRootLogin no` em `/etc/ssh/sshd_config`.
+2. **Firewall:** `sudo ufw default deny incoming && sudo ufw allow 22/tcp && sudo ufw allow 80,443/tcp && sudo ufw enable`. Atrás do Cloudflare, restrinja 80/443 aos IPs dele (https://www.cloudflare.com/ips/).
+3. **Segredos fora do repositório:** `sudo install -m 600 /dev/null /etc/kindness/app.env` e preencha com as variáveis da [referência](#variáveis-de-ambiente).
+4. **Build e execução:**
+   ```bash
+   docker build -t kindness:$(git rev-parse --short HEAD) .
+   docker run -d --name kindness --restart unless-stopped \
+     --env-file /etc/kindness/app.env \
+     -e APP_COMMIT=$(git rev-parse HEAD) \
+     -p 127.0.0.1:3000:3000 \
+     kindness:$(git rev-parse --short HEAD)
+   ```
+   🧠 `127.0.0.1:3000` significa que a aplicação só aceita conexões **da própria máquina**. Quem fala com a internet é o proxy.
+5. **Proxy com HTTPS** (Caddy é o mais simples) encaminhando para `127.0.0.1:3000`.
+6. **E-mail do domínio:** publique **SPF, DKIM e DMARC** no DNS antes de ligar o SMTP.
+7. **Monitoramento:** um serviço de uptime consultando `GET /api/health`.
+
+✅ **Checkpoint 6:** `curl -I https://seu-dominio/` responde `200` com os cabeçalhos de segurança, e `curl http://IP-DO-SERVIDOR:3000` **não** responde (porta fechada para fora).
+
+---
+
+## Módulo 7: conectar repositório, Antigravity e servidor via MCP
+
+🎯 **Objetivo:** permitir que o agente de IA do [Google Antigravity](https://antigravity.google/docs/mcp/) leia o repositório e consulte o servidor, **com o mínimo de permissão**.
+
+🧠 **O que é MCP:** o _Model Context Protocol_ é um padrão que dá "ferramentas" ao agente de IA, como ler um repositório ou executar um comando num servidor. **Cada ferramenta é uma porta**, então abra só as necessárias, de preferência somente leitura.
+
+```mermaid
+flowchart LR
+    AG["Antigravity<br/>(agente de IA)"] -->|"MCP remoto (HTTPS)<br/>token de escopo mínimo"| GH["GitHub MCP Server<br/>api.githubcopilot.com/mcp"]
+    GH --> REPO[("Este repositório")]
+    AG -->|"MCP local (stdio) → SSH com chave"| SSH["ssh-mcp<br/>perfil somente leitura"]
+    SSH --> SRV["Seu servidor<br/>usuário sem root"]
+    AG -->|"workspace local"| CLONE["Clone local<br/>do repositório"]
+```
+
+> ⚠️ Tudo o que o agente faz com o seu token aparece **em seu nome**. Instruções escondidas em arquivos, issues ou páginas (_prompt injection_) podem tentar induzi-lo a agir contra você. Comece somente leitura.
+
+### Etapa 7.1: abrir o projeto no Antigravity
+
+1. **File → Open Folder** → `~/projetos/kindness-in-business`.
+2. Marque a pasta como **confiável** quando o Antigravity perguntar. Em modo restrito, configurações MCP do workspace ficam bloqueadas.
+3. No terminal integrado: `bun run typecheck`.
+
+### Etapa 7.2: token do GitHub com escopo mínimo
+
+1. GitHub → Settings → Developer settings → **Fine-grained tokens** → _Generate new token_.
+2. _Repository access_: **Only select repositories** → só este repositório.
+3. Permissões: `Contents`, `Metadata`, `Issues`, `Pull requests` → **Read-only**.
+4. Validade: **30 dias**. Guarde o token no gerenciador de senhas.
+
+### Etapa 7.3: Antigravity ↔ GitHub
+
+1. Painel do agente: **… → MCP Servers → Manage MCP Servers → View raw config**. Isso abre o arquivo **global** `~/.gemini/config/mcp_config.json`.
+2. Adicione:
+   ```json
+   {
+     "mcpServers": {
+       "github": {
+         "serverUrl": "https://api.githubcopilot.com/mcp/readonly",
+         "headers": {
+           "Authorization": "Bearer COLE_AQUI_O_TOKEN",
+           "X-MCP-Toolsets": "repos,issues,pull_requests"
+         }
+       }
+     }
+   }
+   ```
+3. Proteja o arquivo: `chmod 600 ~/.gemini/config/mcp_config.json`. O token fica em texto puro, porque o Antigravity não expande variáveis de ambiente.
+4. **Nunca** coloque esse bloco em `.agents/mcp_config.json` dentro do projeto: ele seria commitado.
+5. **Refresh** em Manage MCP Servers e teste: _"liste os últimos 5 commits da branch dev"_.
+
+### Etapa 7.4: preparar o servidor
+
+No **seu computador**:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_mcp -C "antigravity-mcp"
+```
+
+No **servidor**:
+
+```bash
+sudo adduser --disabled-password mcpview     # sem sudo: só para o agente
+sudo mkdir -p /home/mcpview/.ssh
+sudo nano /home/mcpview/.ssh/authorized_keys  # cole o conteúdo de id_ed25519_mcp.pub
+sudo chown -R mcpview:mcpview /home/mcpview/.ssh
+sudo chmod 700 /home/mcpview/.ssh && sudo chmod 600 /home/mcpview/.ssh/authorized_keys
+```
+
+Teste no seu computador: `ssh -i ~/.ssh/id_ed25519_mcp mcpview@SEU_SERVIDOR 'whoami'`.
+
+### Etapa 7.5: Antigravity ↔ servidor
+
+Usaremos o [`ssh-mcp`](https://github.com/tufantunc/ssh-mcp) (licença MIT, publicado com atestação de proveniência). É um projeto **de terceiros**: leia o README dele antes e mantenha a versão fixada.
+
+1. Crie um perfil **somente leitura** (`readOnly = true`, `role = "viewer"`, `approvalPolicy = "ask-all"`) conforme a seção _profiles_ do README do `ssh-mcp`, em `~/.config/ssh-mcp/kindness.toml`.
+2. Acrescente ao `mcp_config.json`:
+   ```json
+   "servidor-kindness": {
+     "command": "npx",
+     "args": [
+       "-y", "ssh-mcp@2.34.0",
+       "--host=SEU_SERVIDOR",
+       "--user=mcpview",
+       "--key=/Users/SEU_USUARIO/.ssh/id_ed25519_mcp",
+       "--config=/Users/SEU_USUARIO/.config/ssh-mcp/kindness.toml"
+     ]
+   }
+   ```
+3. **Refresh** e teste: _"no servidor-kindness, mostre o uso de disco"_.
+4. Mantenha as ferramentas MCP em modo **Ask** (aprovação a cada chamada).
+
+✅ **Checkpoint 7:** o agente lista commits do repositório e lê o uso de disco do servidor, **sem conseguir alterar nada**.
+
+**Para revogar tudo:** apague o token no GitHub, remova a linha da chave em `/home/mcpview/.ssh/authorized_keys` e apague os blocos do `mcp_config.json`.
+
+---
+
+## 📚 Referência técnica
+
+### Stack
+
+| Camada    | Tecnologia                                                    |
+| --------- | ------------------------------------------------------------- |
+| Framework | TanStack Start 1.168 (React 19, SSR, rotas por arquivo)       |
+| Build     | Vite 7 + Nitro (gera servidor Node autocontido em `.output/`) |
+| Estilo    | Tailwind CSS 4 + shadcn/ui (Radix)                            |
+| Validação | Zod 4                                                         |
+| E-mail    | Nodemailer 10 (SMTP com TLS obrigatório)                      |
+| Testes    | Vitest (unitários) + Playwright (navegador)                   |
+| Runtime   | Node.js ≥ 22.12 · Bun 1.3                                     |
+
+### API
+
+| Método         | Rota                       | Finalidade                        | Limite                 | Respostas                     |
+| -------------- | -------------------------- | --------------------------------- | ---------------------- | ----------------------------- |
+| `POST`         | `/api/lead`                | Contato e _Kindness Conversation_ | 8/min por IP · ≤ 32 KB | `200` `400` `413` `415` `429` |
+| `POST`         | `/api/partner-application` | Candidatura a parceiro            | 6/min por IP · ≤ 32 KB | `200` `400` `413` `415` `429` |
+| `GET` / `HEAD` | `/api/health`              | Disponibilidade                   | —                      | `200`                         |
+| `GET`          | `/sitemap.xml`             | Mapa do site                      | —                      | `200`                         |
+
+Toda resposta `/api/*` inclui `X-Request-ID` e `Cache-Control: no-store`. Formato: `{ "ok": true, "emailSent": true, "requestId": "…" }` ou `{ "ok": false, "error": "…", "requestId": "…" }`.
+
+### Schema: `LeadPayload` (`POST /api/lead`)
+
+| Campo                   | Tipo                                     | Obrigatório | Regras                                                                 |
+| ----------------------- | ---------------------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `email`                 | string                                   | ✅          | e-mail válido, ≤ 254                                                   |
+| `message`               | string                                   | ✅          | 10–4000, sem caracteres de controle                                    |
+| `consent`               | `true`                                   | ✅          | consentimento explícito (GDPR/LGPD)                                    |
+| `firstName`, `lastName` | string                                   | —           | ≤ 80, linha única                                                      |
+| `marketingConsent`      | boolean                                  | —           | padrão `false`                                                         |
+| `source`                | `"contact"` \| `"kindness_conversation"` | —           | padrão `"contact"`                                                     |
+| `reflectionPath`        | string                                   | —           | ≤ 120                                                                  |
+| `utm`                   | objeto estrito                           | —           | `utm_source/medium/campaign/content/term`, `[a-zA-Z0-9 _./:+-]`, ≤ 120 |
+| `ts`                    | ISO 8601                                 | —           | data/hora do envio                                                     |
+| `company_website`       | string                                   | —           | **honeypot**: preenchido = descartado                                  |
+
+### Schema: `PartnerApplication` (`POST /api/partner-application`)
+
+| Campo                                              | Tipo             | Regras                                                                                                       |
+| -------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `fullName`                                         | string           | 2–120, linha única                                                                                           |
+| `email`                                            | string           | e-mail válido                                                                                                |
+| `phone`                                            | string           | 5–40                                                                                                         |
+| `country`, `city`                                  | string           | 2–80                                                                                                         |
+| `preferredLanguage`                                | enum             | `English` · `Portuguese` · `Spanish` · `Other`                                                               |
+| `applyingAs`                                       | enum             | `Individual` · `Company` · `Consultant` · `Professional services firm` · `Community or network owner`        |
+| `interestedIn`                                     | enum             | `Digital Certificate Partner` · `Business Solutions Introducer` · `Secure Platform Partner` · `Not sure yet` |
+| `servesClients`                                    | enum             | `Yes` · `No`                                                                                                 |
+| `audience`                                         | string[]         | 1–8 itens, ≤ 80 cada                                                                                         |
+| `registeredCompany`                                | enum             | `Yes` · `No` · `In progress`                                                                                 |
+| `financialAuthorisation`                           | enum, opcional   | `Yes` · `No` · `I only want to introduce leads` · `Not sure`                                                 |
+| `message`                                          | string, opcional | ≤ 4000                                                                                                       |
+| `consent`                                          | `true`           | obrigatório                                                                                                  |
+| `marketingConsent`, `utm`, `ts`, `company_website` | —                | iguais ao `LeadPayload`                                                                                      |
+
+### Modelo de dados (fluxo, sem persistência)
 
 ```mermaid
 classDiagram
@@ -199,325 +652,96 @@ classDiagram
     PartnerApplication ..> EmailToInbox : vira
 ```
 
-### 2.5 Variáveis de ambiente
+### Variáveis de ambiente
 
-| Variável | Onde é lida | Obrigatória | Descrição |
-|---|---|---|---|
-| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` | servidor | para enviar e-mail | Sem elas os formulários respondem `ok`, mas nada é enviado (fica só no log) |
-| `SMTP_FROM` | servidor | — | Remetente (padrão: `SMTP_USER`); precisa estar autorizado no SPF/DKIM do domínio |
-| `LEAD_INBOX` | servidor | — | Caixa de entrada que recebe os contatos |
-| `LEAD_AUTOREPLY` | servidor | — | `true` liga a confirmação automática ao visitante (padrão `false`) |
-| `TRUSTED_IP_HEADER` | servidor | — | Cabeçalho confiável com o IP real (ver [§7](#7-segurança)) |
-| `APP_COMMIT` `APP_BUILT_AT` | servidor | — | Metadados de versão exibidos em `/api/health` |
-| `PORT` `HOST` | servidor | — | Porta (padrão 3000 em produção, 8080 em desenvolvimento) |
-| `VITE_GTM_ID` / `VITE_GA_MEASUREMENT_ID` | navegador | — | Analytics, carregado **só após consentimento** |
-| `VITE_GOOGLE_SITE_VERIFICATION` | navegador | — | Meta tag de verificação do Search Console |
+| Variável                                        | Lida em       | Descrição                                                                |
+| ----------------------------------------------- | ------------- | ------------------------------------------------------------------------ |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` | servidor      | Envio de e-mail. Sem elas o formulário responde `ok`, mas nada é enviado |
+| `SMTP_FROM`                                     | servidor      | Remetente (padrão `SMTP_USER`), autorizado no SPF/DKIM                   |
+| `LEAD_INBOX`                                    | servidor      | Caixa que recebe os contatos                                             |
+| `LEAD_AUTOREPLY`                                | servidor      | `true` liga a confirmação ao visitante (padrão `false`)                  |
+| `TRUSTED_IP_HEADER`                             | servidor      | `cf-connecting-ip` (Cloudflare), `x-real-ip` (nginx/Caddy) ou vazio      |
+| `APP_COMMIT` `APP_BUILT_AT`                     | servidor      | Versão exibida em `/api/health`                                          |
+| `PORT` `HOST`                                   | servidor      | Porta/endereço (dev: `localhost:8080`; produção: `3000`)                 |
+| `VITE_GTM_ID` / `VITE_GA_MEASUREMENT_ID`        | **navegador** | Analytics, só após consentimento                                         |
+| `VITE_GOOGLE_SITE_VERIFICATION`                 | **navegador** | Verificação do Search Console                                            |
 
-O modelo completo está em [`.env.example`](.env.example). **Nunca** coloque segredos em variáveis `VITE_*`: elas são públicas.
+Modelo completo em [`.env.example`](.env.example).
 
----
+### Scripts
 
-## 3. Estrutura do repositório
+| Comando                                 | O que faz                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| `bun run dev`                           | Desenvolvimento em `localhost:8080`                                     |
+| `bun run build`                         | Verificações + build de produção em `.output/`                          |
+| `bun run start`                         | Sobe o build de produção                                                |
+| `bun run typecheck` · `lint` · `format` | Tipos · ESLint · Prettier                                               |
+| `bun run test`                          | Testes unitários                                                        |
+| `bun run test:routes`                   | Compila cada rota isoladamente                                          |
+| `bunx playwright test`                  | Todas as páginas num navegador real (com o build rodando na porta 3000) |
+| `bun audit`                             | Vulnerabilidades conhecidas nas dependências                            |
 
-```text
-.
-├── src/
-│   ├── server.ts                 # entrada do servidor: cabeçalhos de segurança + página de erro SSR
-│   ├── router.tsx · start.ts     # configuração do TanStack Router / Start
-│   ├── routes/                   # roteamento por arquivos (EN na raiz, PT-BR em /pt)
-│   │   ├── api/                  # lead.ts · partner-application.ts · health.ts
-│   │   └── sitemap[.]xml.ts
-│   ├── components/
-│   │   ├── site/                 # seções, formulários, cabeçalho e rodapé
-│   │   ├── geo/                  # blocos de conteúdo citável (FAQ, tabelas, definições)
-│   │   └── ui/                   # primitivas shadcn/ui
-│   ├── lib/
-│   │   ├── http.ts               # leitura de JSON com limite + respostas padronizadas
-│   │   ├── mailer.ts             # configuração SMTP (somente ambiente)
-│   │   ├── rate-limit.ts         # limitador em memória + resolução do IP do cliente
-│   │   ├── sanitize.ts           # higienização de entradas
-│   │   ├── security-headers.ts   # CSP, HSTS, anti-framing etc.
-│   │   ├── consent.ts · analytics.ts · third-party-scripts.ts
-│   │   └── __tests__/            # testes unitários (Vitest)
-│   ├── i18n/ · content/          # textos e conteúdo GEO
-│   └── routeTree.gen.ts          # gerado automaticamente — não editar
-├── e2e/                          # testes de navegador (Playwright): todas as rotas
-├── scripts/                      # verificações pré-build (textos, ícones, raiz)
-├── docs/                         # governança de conteúdo, plano GEO, QA de PWA
-├── public/                       # robots.txt, llms.txt, manifest, ícones
-├── .github/                      # CI somente leitura + Dependabot
-├── Dockerfile                    # build multi-stage, runtime sem root
-├── SECURITY.md                   # como reportar vulnerabilidades
-└── .env.example                  # modelo de configuração (sem valores secretos)
-```
+### Controles de segurança
+
+| Controle                 | Implementação                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Cabeçalhos               | CSP, `X-Frame-Options: DENY`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP                   |
+| Entrada                  | Zod estrito, sem caracteres de controle, cabeçalhos de e-mail em linha única                                   |
+| Abuso                    | Só JSON ≤ 32 KB, rate limit com teto de memória, honeypot, confirmação opt-in com texto fixo                   |
+| Privacidade              | Analytics só com consentimento; e-mail do visitante nunca vai ao analytics (há teste); logs sem dados pessoais |
+| Cadeia de suprimentos    | Registro oficial do npm, quarentena de 24h, `bun audit` na CI, Dependabot, Actions fixadas por SHA             |
+| Execução                 | Container sem root; servidor de desenvolvimento só em `localhost`                                              |
+| Riscos residuais aceitos | `'unsafe-inline'` em `script-src` (hidratação do TanStack Start); rate limit por processo                      |
+
+Para reportar vulnerabilidades: [SECURITY.md](SECURITY.md).
 
 ---
 
-## 4. Como usar este repositório
+## 📈 Evolução e aprendizados
 
-### 4.1 Pré-requisitos
+| Data              | Marco                                                                                                                                                                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **09/06/2026**    | Projeto gerado no **Lovable** (108 commits no dia): site, SEO, cookies, testes, PWA. Envio de contatos por SMTP e deploy automático para um VPS.                                                                              |
+| **19/06/2026**    | Com o **Cursor**: páginas de privacidade, `/api/health`, versão completa em **português**, seção _About_, logos de clientes.                                                                                                  |
+| **01/07/2026**    | Camada **GEO/AEO** (conteúdo citável por buscadores e IAs), páginas de serviço, acessibilidade.                                                                                                                               |
+| **16–17/12/2026** | **Auditoria forense e endurecimento**: 26 → 0 dependências vulneráveis, API protegida, vínculos externos removidos, CI de segurança, todas as páginas testadas em navegador, dados pessoais removidos e repositório recriado. |
 
-| Ferramenta | Versão | Verificar |
-|---|---|---|
-| Node.js | ≥ 22.12 | `node -v` |
-| Bun | 1.3.x | `bun --version` |
-| Git | qualquer recente | `git --version` |
-| Docker (opcional) | qualquer recente | `docker --version` |
+**As 5 lições deste projeto**
 
-> Use o Node 22: o Vite 7 não roda no Node 20.17 ou anterior. Com nvm: `nvm install 22 && nvm use 22`. Bun: `npm i -g bun@1.3` ou https://bun.sh.
-
-### 4.2 Passo a passo
-
-```bash
-# 1. Clonar
-git clone https://github.com/surfin-web/kindness-in-business.git
-cd kindness-in-business
-
-# 2. Instalar dependências exatamente como no lockfile
-bun install --frozen-lockfile
-
-# 3. Configurar o ambiente local (opcional para só visualizar o site)
-cp .env.example .env        # o .env é ignorado pelo git — nunca o commite
-
-# 4. Rodar em desenvolvimento → http://localhost:8080 (acessível só nesta máquina)
-bun run dev
-
-# 5. Verificar antes de abrir um PR
-bun run typecheck && bun run lint && bun run test && bun audit
-
-# 6. Build de produção e execução local → http://localhost:3000
-bun run build
-PORT=3000 node .output/server/index.mjs
-
-# 7. Testes de navegador (todas as páginas, com o passo 6 rodando)
-bunx playwright install chromium   # só na primeira vez
-bunx playwright test
-```
-
-### 4.3 Scripts
-
-| Script | O que faz |
-|---|---|
-| `bun run dev` | Servidor de desenvolvimento com recarregamento automático |
-| `bun run build` | Verificações pré-build + build de produção em `.output/` |
-| `bun run start` | Sobe o build de produção |
-| `bun run typecheck` | Verificação de tipos TypeScript |
-| `bun run lint` / `format` | ESLint / Prettier |
-| `bun run test` | Testes unitários (Vitest) |
-| `bun run test:routes` | Compila cada rota isoladamente |
-| `bunx playwright test` | Testes E2E em navegador real |
-
-### 4.4 Fluxo de branches
-
-`main` = produção · `dev` = integração · trabalho em `feat/<tema>` criado a partir da `dev`. Commits seguem `tipo(escopo): mensagem` (por exemplo, `fix(api): limit request body size`). Nunca commite direto na `main` ou na `dev`: abra um PR e deixe a CI passar.
+1. **Código gerado por IA precisa de revisão de segurança**, não só visual. O site estava bonito e tinha falhas invisíveis na tela.
+2. **Ferramentas deixam vínculos invisíveis**: espelhos de pacotes, servidores expostos, deploys como `root`. Conheça e aprove cada um.
+3. **Repositório público é permanente.** E-mails em commits e endereços em logs não somem quando você apaga o arquivo.
+4. **Agentes de IA agem com a sua identidade.** Use tokens mínimos e de validade curta, e revise o que foi feito.
+5. **Meça antes de mudar.** Fotografar todas as páginas antes da correção permitiu provar, com números, que nada quebrou.
 
 ---
 
-## 5. Publicar no seu próprio servidor
+## 🔏 Registro de integridade e auditoria
 
-O repositório não tem deploy automático por decisão de segurança: quem publica escolhe e controla a infraestrutura. Roteiro recomendado para um VPS Linux:
-
-1. **Usuário dedicado sem root:** `sudo adduser --disabled-password deploy`. Entre por SSH só com chave (`PasswordAuthentication no` e `PermitRootLogin no` no `sshd_config`).
-2. **Firewall:** libere só 22 (de preferência restrita ao seu IP), 80 e 443. Exemplo com `ufw`: `ufw default deny incoming && ufw allow 22/tcp && ufw allow 80,443/tcp && ufw enable`. Se usar Cloudflare, restrinja 80/443 aos IPs dele (https://www.cloudflare.com/ips/).
-3. **Segredos fora do repositório:** crie `/etc/kindness/app.env` com `chmod 600`, contendo as variáveis da [§2.5](#25-variáveis-de-ambiente).
-4. **Build e execução com Docker:**
-   ```bash
-   docker build -t kindness-in-business:$(git rev-parse --short HEAD) .
-   docker run -d --name kindness --restart unless-stopped \
-     --env-file /etc/kindness/app.env \
-     -e APP_COMMIT=$(git rev-parse HEAD) \
-     -p 127.0.0.1:3000:3000 \
-     kindness-in-business:$(git rev-parse --short HEAD)
-   ```
-   O `-p 127.0.0.1:3000:3000` deixa a porta da aplicação acessível **só pelo proxy local**, nunca direto da internet.
-5. **Proxy com TLS** (Caddy, nginx ou Traefik) encaminhando para `127.0.0.1:3000`.
-6. **E-mail do domínio:** publique SPF, DKIM e DMARC no DNS antes de ativar o SMTP. Sem isso, os e-mails caem no spam e o domínio pode ser falsificado.
-7. **Monitoramento:** aponte o seu monitor de uptime para `GET /api/health`.
-
----
-
-## 6. Conectar repositório, Antigravity e servidor via MCP (passo a passo)
-
-O **MCP (Model Context Protocol)** permite que o agente de IA do [Google Antigravity](https://antigravity.google/docs/mcp/) use ferramentas externas. Aqui vamos ligar três pontas:
-
-```mermaid
-flowchart LR
-    AG["Antigravity<br/>(agente de IA)"] -->|"MCP remoto (HTTPS)<br/>token de escopo mínimo"| GH["GitHub MCP Server<br/>api.githubcopilot.com/mcp"]
-    GH --> REPO[("Este repositório")]
-    AG -->|"MCP local (stdio) → SSH com chave"| SSH["ssh-mcp<br/>perfil somente leitura"]
-    SSH --> SRV["Seu servidor<br/>usuário deploy (sem root)"]
-    AG -->|"workspace local"| CLONE["Clone local<br/>do repositório"]
-```
-
-> ⚠️ **Antes de começar:** um agente de IA com acesso ao servidor pode executar comandos lá. Comece **somente leitura** e amplie as permissões só quando entender o risco. Instruções escondidas em arquivos, páginas ou issues (prompt injection) podem tentar induzir o agente a agir contra você.
-
-### Etapa 1: abrir o repositório no Antigravity
-
-1. Instale o Antigravity e entre com sua conta Google.
-2. Clone o repositório ([§4.2](#42-passo-a-passo), passos 1 e 2).
-3. No Antigravity: **File → Open Folder** e escolha a pasta `kindness-in-business`.
-4. Quando o Antigravity perguntar, marque a pasta como **confiável** (em modo restrito, configurações MCP do workspace ficam bloqueadas).
-5. No terminal integrado, confirme: `bun run typecheck`.
-
-### Etapa 2: criar um token do GitHub com escopo mínimo
-
-1. GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. **Repository access:** _Only select repositories_ → apenas `kindness-in-business`.
-3. **Permissions** (comece só com leitura): `Contents: Read-only`, `Metadata: Read-only`, `Issues: Read-only`, `Pull requests: Read-only`.
-4. **Expiration:** 30 dias. Anote a data para renovar.
-5. Copie o token (ele começa com `github_pat_`). Ele **não** vai para nenhum arquivo do repositório.
-
-### Etapa 3: conectar o Antigravity ao GitHub (MCP remoto)
-
-1. No painel do agente: **… → MCP Servers → Manage MCP Servers → View raw config**. Isso abre o arquivo **global** `~/.gemini/config/mcp_config.json`.
-2. Adicione o servidor do GitHub em modo somente leitura:
-
-   ```json
-   {
-     "mcpServers": {
-       "github": {
-         "serverUrl": "https://api.githubcopilot.com/mcp/readonly",
-         "headers": {
-           "Authorization": "Bearer COLE_AQUI_O_TOKEN_github_pat",
-           "X-MCP-Toolsets": "repos,issues,pull_requests"
-         }
-       }
-     }
-   }
-   ```
-
-3. Proteja o arquivo, porque o token fica em texto puro: `chmod 600 ~/.gemini/config/mcp_config.json`.
-4. **Nunca** coloque esse bloco em `.agents/mcp_config.json` dentro do repositório: o arquivo seria commitado com o token.
-5. Em **Manage MCP Servers**, clique em **Refresh** e confira se `github` aparece como conectado.
-6. Teste pedindo ao agente: _"liste os últimos 5 commits da branch dev do repositório kindness-in-business"_.
-7. Quando precisar que o agente abra PRs: troque `serverUrl` para `https://api.githubcopilot.com/mcp/`, dê `Pull requests: Read and write` e `Contents: Read and write` ao token e mantenha a branch `main` protegida.
-
-### Etapa 4: preparar o servidor para acesso por chave
-
-No **seu computador**:
-
-```bash
-# chave exclusiva para o agente (sem reaproveitar sua chave pessoal)
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_mcp -C "antigravity-mcp"
-```
-
-No **servidor** (como administrador):
-
-```bash
-sudo adduser --disabled-password mcpview          # usuário sem sudo, só para o agente
-sudo usermod -aG adm mcpview                      # leitura de logs em /var/log (opcional)
-sudo mkdir -p /home/mcpview/.ssh
-sudo nano /home/mcpview/.ssh/authorized_keys      # cole o conteúdo de ~/.ssh/id_ed25519_mcp.pub
-sudo chown -R mcpview:mcpview /home/mcpview/.ssh && sudo chmod 700 /home/mcpview/.ssh && sudo chmod 600 /home/mcpview/.ssh/authorized_keys
-```
-
-De volta ao seu computador, confirme o acesso e grave a impressão digital do servidor:
-
-```bash
-ssh -i ~/.ssh/id_ed25519_mcp mcpview@SEU_SERVIDOR 'whoami && uptime'
-```
-
-### Etapa 5: conectar o Antigravity ao servidor (MCP local via SSH)
-
-Usaremos o [`ssh-mcp`](https://github.com/tufantunc/ssh-mcp) (MIT, publicado com atestação de proveniência no npm). É um projeto **de terceiros**: leia o README dele antes de usar e fixe a versão.
-
-1. Crie o perfil de acesso **somente leitura** seguindo a seção _profiles_ do README do `ssh-mcp` (`readOnly = true`, `role = "viewer"`, `approvalPolicy = "ask-all"`) num arquivo fora do repositório, por exemplo `~/.config/ssh-mcp/kindness.toml`.
-2. Acrescente ao mesmo `~/.gemini/config/mcp_config.json`:
-
-   ```json
-   {
-     "mcpServers": {
-       "github": { "...": "(bloco da etapa 3)" },
-       "servidor-kindness": {
-         "command": "npx",
-         "args": [
-           "-y", "ssh-mcp@2.34.0",
-           "--host=SEU_SERVIDOR",
-           "--user=mcpview",
-           "--key=/Users/SEU_USUARIO/.ssh/id_ed25519_mcp",
-           "--config=/Users/SEU_USUARIO/.config/ssh-mcp/kindness.toml"
-         ]
-       }
-     }
-   }
-   ```
-
-3. **Refresh** em Manage MCP Servers e confirme que `servidor-kindness` aparece como conectado.
-4. Teste com algo inofensivo: _"no servidor-kindness, mostre o uso de disco e se o container kindness está rodando"_.
-5. Mantenha as ferramentas MCP em modo **Ask** (o Antigravity pede aprovação para cada chamada). Não crie regras `mcp(*)` que aprovam tudo.
-
-### Etapa 6: checklist de segurança da integração
-
-- [ ] Token do GitHub _fine-grained_, de um único repositório, com expiração.
-- [ ] `~/.gemini/config/mcp_config.json` com `chmod 600` e fora de qualquer repositório.
-- [ ] Usuário do servidor exclusivo para o agente, **sem sudo** e só com chave SSH.
-- [ ] Perfil `ssh-mcp` em `readOnly` com aprovação para cada comando.
-- [ ] Branch `main` protegida no GitHub (PR + CI obrigatórios).
-- [ ] Para revogar tudo: apague o token no GitHub, remova a linha da chave em `/home/mcpview/.ssh/authorized_keys` e remova os dois blocos do `mcp_config.json`.
-
----
-
-## 7. Segurança
-
-| Controle | Implementação |
-|---|---|
-| Cabeçalhos HTTP | CSP restritiva, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` (`src/lib/security-headers.ts`) |
-| Entrada | Validação Zod estrita, remoção de caracteres de controle, campos de cabeçalho de e-mail em linha única (anti header-injection) |
-| Corpo da requisição | Só `application/json` (bloqueia CSRF por formulário entre sites), limite de 32 KB lido em streaming |
-| Abuso | Rate limit por IP com teto de memória, honeypot anti-bot, confirmação ao visitante desligada por padrão e com texto fixo, limitada a 1 por destinatário a cada 24h |
-| IP do cliente | Nunca confia no primeiro valor do `X-Forwarded-For` (controlado pelo cliente). Use `TRUSTED_IP_HEADER=cf-connecting-ip` atrás do Cloudflare (com a origem restrita aos IPs do Cloudflare) |
-| Privacidade | Analytics só após consentimento; o e-mail do visitante nunca vai para o analytics (há teste automatizado garantindo isso); logs sem dados pessoais |
-| Cadeia de suprimentos | Lockfile só do registro oficial do npm, quarentena de 24h para versões novas (`bunfig.toml`), `bun audit` na CI, Dependabot, Actions fixadas por SHA |
-| Execução | Container sem root, sem código-fonte nem `node_modules` no runtime; servidor de desenvolvimento acessível só via `localhost` |
-| Riscos residuais aceitos | `'unsafe-inline'` em `script-src` (exigido pela hidratação do TanStack Start); rate limit por processo (use Redis se escalar horizontalmente) |
-
-Vulnerabilidades: veja [SECURITY.md](SECURITY.md).
-
----
-
-## 8. Evolução e aprendizados
-
-### 8.1 Linha do tempo
-
-| Data | Marco |
-|---|---|
-| **09/06/2026** | Projeto gerado no **Lovable** a partir do template TanStack Start (108 commits no dia): site institucional, SEO, cookies, testes, logging estruturado, otimização de LCP/CLS, ícones PWA. No mesmo dia: envio de contatos por SMTP, confirmação automática e pipeline de deploy para um VPS. |
-| **19/06/2026** | Evolução com assistência do **Cursor**: páginas de privacidade e cookies, `/api/health`, versão completa em **português (`/pt`)**, seção _About_, logos de clientes, novo favicon. |
-| **01/07/2026** | Camada **GEO/AEO** (conteúdo citável por buscadores e IAs), páginas de serviço (certificado digital, plataformas seguras, programa de parceiros), correções de acessibilidade e contraste. |
-| **16/12/2026** | **Auditoria forense e endurecimento**: remoção do deploy e de vínculos com infraestrutura não reconhecida e com o Lovable, correção de 26 pacotes vulneráveis (0 restantes), endurecimento da API, CI de segurança, testes de todas as rotas em navegador, dados pessoais removidos do histórico. |
-
-### 8.2 O que aprendemos
-
-1. **Código gerado por IA precisa de revisão de segurança, não só de aparência.** O site estava bonito e funcional, mas tinha falhas que nenhuma tela mostra: dependências críticas desatualizadas, um formulário que permitia enviar texto arbitrário pelo e-mail da empresa e um rate limit contornável.
-2. **Ferramentas de geração deixam vínculos invisíveis.** O lockfile baixava 89 pacotes de um espelho privado do fornecedor, o servidor de desenvolvimento ficava exposto na rede local, e o deploy executava como `root`. Cada um desses vínculos é um ponto de confiança que precisa ser conhecido e aprovado.
-3. **Repositório público é permanente.** E-mails em metadados de commit, variáveis de CI impressas em logs públicos e endereços de servidor ficam expostos mesmo depois de "apagados". Segredos e dados pessoais nunca devem entrar no git.
-4. **Agentes de IA agem com a sua identidade.** Ações feitas por um agente com o seu token aparecem como se você as tivesse feito. Use tokens de escopo mínimo e com validade curta, e revise o que o agente fez.
-5. **Teste o que importa.** Antes de mudar qualquer coisa, fotografamos todas as rotas. Depois, comparamos status, títulos, textos e imagens página a página, e rodamos as 31 páginas num navegador real.
-
----
-
-## 9. Registro de integridade e auditoria
-
-Este registro existe para que qualquer auditoria futura entenda **o que mudou, quando e por quê**, de forma transparente.
+Este registro existe para que qualquer auditoria entenda **o que mudou, quando e por quê**.
 
 **16/12/2026: remoção de dados pessoais do histórico (privacidade / LGPD)**
 
-- **O quê:**
-  1. Em 11 commits (19/06 a 01/07/2026), o e-mail pessoal do autor foi substituído pelo endereço _noreply_ oficial da mesma conta GitHub (`54121243+surfin-web@users.noreply.github.com`).
-  2. Em 4 desses commits (01/07/2026), foi removida de `docs/offsite-geo-playbook.md` uma seção de 8 linhas com dados pessoais do autor (nome e perfil profissional), sem relação com o site.
-- **O que não mudou:** datas, mensagens, ordem e conteúdo de todos os demais arquivos. A única diferença de conteúdo entre o estado final antes e depois é a remoção dessas 8 linhas (tree `4b5f8cf96b9154fa68bfdb079aed0b0cd5339935` → `a107a5d44413d3f98e75e4c8878456a180904d07`). Os 117 commits anteriores a 19/06/2026 mantêm o SHA original.
-- **Preservação:** uma cópia integral do repositório original foi preservada **offline** pelo titular, com cadeia de custódia, antes de qualquer alteração. SHA-256 do bundle original: `7a3d71e9550e42fffb08033c39d54f7806994f94767b0d013f757c45a293c0c7`. O mapa SHA antigo → novo dos 128 commits (validado por data e mensagem) está nessa cópia e pode ser apresentado a um auditor autorizado.
-- **Proveniência mantida:** os commits gerados pelo Lovable (`gpt-engineer-app[bot]`) e as coautorias do Cursor permanecem no histórico, sem alteração.
+- Em 11 commits (19/06 a 01/07/2026), o e-mail pessoal do autor foi substituído pelo endereço _noreply_ da mesma conta GitHub (`54121243+surfin-web@users.noreply.github.com`).
+- Em 4 desses commits, foi removida de `docs/offsite-geo-playbook.md` uma seção de 8 linhas com dados pessoais do autor, sem relação com o site.
+- Datas, mensagens, ordem e demais conteúdos foram mantidos. A única diferença de conteúdo no estado final é a remoção dessas 8 linhas (tree `4b5f8cf96b9154fa68bfdb079aed0b0cd5339935` → `a107a5d44413d3f98e75e4c8878456a180904d07`). Os 117 commits anteriores a 19/06/2026 mantêm o SHA original.
+- Os commits do Lovable (`gpt-engineer-app[bot]`) e as coautorias do Cursor permanecem no histórico, sem alteração.
 
 **16/12/2026: remoção de vínculos de infraestrutura**
 
-- Por decisão do titular, foram removidos o workflow de deploy automático (SSH como `root` para um VPS), o script de deploy com rotas do Traefik/Coolify e os arquivos de integração do Lovable. O repositório passou a não ter nenhum vínculo com servidores específicos.
-- O estado do repositório no GitHub (colaboradores, chaves, nomes de secrets, atividade e execuções de CI) foi preservado com hash SHA-256 antes das mudanças.
+- Por decisão do titular, foram removidos o deploy automático (SSH como `root` para um VPS), o script de deploy com rotas do Traefik/Coolify e a integração com o Lovable. O repositório não tem vínculo com servidores específicos.
+
+**17/12/2026: recriação do repositório**
+
+- Antes da recriação, verificou-se: 0 forks, 0 estrelas, 0 observadores, nenhum arquivamento no Software Heritage ou no Wayback Machine e nenhuma cópia do código em outros repositórios públicos do GitHub.
+- O repositório anterior foi **preservado em modo privado** (não apagado), e este foi publicado com o histórico já corrigido.
+
+**Preservação:** uma cópia integral do repositório original e do estado do GitHub foi preservada offline pelo titular antes de qualquer alteração, com cadeia de custódia e hashes SHA-256 (bundle original: `7a3d71e9550e42fffb08033c39d54f7806994f94767b0d013f757c45a293c0c7`), inclusive o mapa SHA antigo → novo dos 128 commits. Pode ser apresentada a um auditor autorizado.
 
 ---
 
-## 10. Conteúdo de terceiros e licença
+## ⚖️ Conteúdo de terceiros e licença
 
-- **Marca, textos, fotografias e dados de contato** pertencem à Kindness in Business Consulting.
-- **Logos de clientes** (seção _Trusted by_) são marcas dos respectivos titulares e aparecem como referência de clientes atendidos. Seu uso deve estar respaldado por autorização dos clientes.
-- **Código:** sem licença de código aberto definida, o que significa **todos os direitos reservados**. Para permitir reutilização, adicione um arquivo `LICENSE` com a licença escolhida pelo titular.
+- **Marca, textos, fotos e contatos** pertencem à Kindness in Business Consulting.
+- **Logos de clientes** (seção _Trusted by_) são marcas dos respectivos titulares e exigem autorização deles.
+- **Código:** sem licença de código aberto definida = **todos os direitos reservados**. Para permitir reutilização, o titular deve adicionar um arquivo `LICENSE`.
