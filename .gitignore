@@ -38,3 +38,16 @@ dist-ssr
 *.zip
 kindness-node.zip
 
+
+# Environment & secrets — NEVER commit (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Test artefacts
+playwright-report/
+test-results/
