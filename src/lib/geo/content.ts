@@ -157,7 +157,8 @@ export const EXECUTIVE_ADVISORY_ANSWER_FIRST_PT = {
 export const DIGITAL_TRUST_ANSWER_FIRST_PT = {
   what: "Suporte para certificados digitais brasileiros para pessoas e empresas no exterior que precisam de identidade digital, assinaturas ou acesso relacionado ao Brasil.",
   who: "Indivíduos, proprietários de empresas, contadores, advogados e empresas operando entre Europa e Brasil.",
-  helps: "e-CPF, e-CNPJ, renovações, suporte a assinaturas digitais e fluxos de documentos relacionados ao Brasil.",
+  helps:
+    "e-CPF, e-CNPJ, renovações, suporte a assinaturas digitais e fluxos de documentos relacionados ao Brasil.",
   not: "Não se trata de um serviço de confiança qualificado do Reino Unido ou da UE, a menos que expressamente fornecido por um provedor autorizado aplicável.",
 } as const;
 
@@ -228,4 +229,3 @@ export const PARTNER_FAQ_PT = [
       "Não. O marketing não deve prometer renda, retornos, aprovação, garantias ou atividades reguladas sem a devida autorização e aprovação.",
   },
 ] as const;
-

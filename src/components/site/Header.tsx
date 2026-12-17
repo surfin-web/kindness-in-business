@@ -7,8 +7,7 @@ import { localizedPath, useLocale, type Locale } from "@/i18n/context";
 import { LangSwitch } from "./LangSwitch";
 
 type NavItem =
-  | { kind: "anchor"; href: string; label: string }
-  | { kind: "route"; path: string; label: string };
+  { kind: "anchor"; href: string; label: string } | { kind: "route"; path: string; label: string };
 
 const COPY = {
   en: {

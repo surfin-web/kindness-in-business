@@ -7,7 +7,12 @@ import { DEFINITIONS, PARTNER_PATHS_TABLE, WHO_HOW_WHY } from "@/content/geo/hig
 import { Link } from "@tanstack/react-router";
 import { localizedPath, useLocale } from "@/i18n/context";
 import { trackContactCtaClick } from "@/lib/analytics";
-import { PARTNER_ANSWER_FIRST, PARTNER_ANSWER_FIRST_PT, PARTNER_FAQ, PARTNER_FAQ_PT } from "@/lib/geo/content";
+import {
+  PARTNER_ANSWER_FIRST,
+  PARTNER_ANSWER_FIRST_PT,
+  PARTNER_FAQ,
+  PARTNER_FAQ_PT,
+} from "@/lib/geo/content";
 import { PartnerApplicationForm } from "./PartnerApplicationForm";
 import { lazy, Suspense, useEffect, useState } from "react";
 

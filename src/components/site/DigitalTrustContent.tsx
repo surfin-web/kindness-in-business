@@ -7,7 +7,12 @@ import { DefinitionBlock } from "@/components/geo/DefinitionBlock";
 import { VisibleFaq } from "@/components/geo/VisibleFaq";
 import { WhoHowWhySection } from "@/components/geo/WhoHowWhySection";
 import { CERT_COMPARE_TABLE, DEFINITIONS, WHO_HOW_WHY } from "@/content/geo/high-intent-pages";
-import { DIGITAL_TRUST_ANSWER_FIRST, DIGITAL_TRUST_ANSWER_FIRST_PT, DIGITAL_TRUST_FAQ, DIGITAL_TRUST_FAQ_PT } from "@/lib/geo/content";
+import {
+  DIGITAL_TRUST_ANSWER_FIRST,
+  DIGITAL_TRUST_ANSWER_FIRST_PT,
+  DIGITAL_TRUST_FAQ,
+  DIGITAL_TRUST_FAQ_PT,
+} from "@/lib/geo/content";
 
 const COPY = {
   en: {
@@ -60,7 +65,9 @@ export function DigitalTrustContent({ variant = "page" }: { variant?: "page" | "
       className={variant === "page" ? "" : "border-t border-border py-24 lg:py-32"}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className={(variant === "page" ? "max-w-3xl" : "max-w-2xl") + " relative bg-glow-radial"}>
+        <div
+          className={(variant === "page" ? "max-w-3xl" : "max-w-2xl") + " relative bg-glow-radial"}
+        >
           <span className="eyebrow">{t.eyebrow}</span>
           {variant === "page" ? (
             <h1 className="mt-5 font-serif text-4xl leading-tight text-foreground lg:text-5xl">
