@@ -51,3 +51,27 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same Dockerfile that Coolify (or any host) builds. The image is not pushed anywhere.
+      - name: Build image
+        run: docker build --tag kindness-in-business:ci .
+
+      - name: Start container and check /api/health
+        run: |
+          docker run --detach --name app --publish 127.0.0.1:3000:3000 kindness-in-business:ci
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs app
+          exit 1

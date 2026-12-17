@@ -1,13 +1,21 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build stage ----
-FROM oven/bun:1.3.14 AS build
+# The build scripts call `node` and `npm`, so the build runs on the same Node
+# image as production, with a pinned Bun installed on top.
+FROM node:22-slim AS build
+RUN npm install --global bun@1.3.14
 WORKDIR /app
 
 COPY package.json bun.lock bunfig.toml ./
 RUN bun install --frozen-lockfile
 
 COPY . .
+# Public, build-time values (they end up in the browser bundle, so never secrets).
+# Coolify passes variables marked "Build Variable" as --build-arg.
+ARG VITE_GTM_ID=""
+ARG VITE_GA_MEASUREMENT_ID=""
+ARG VITE_GOOGLE_SITE_VERIFICATION=""
 ENV SERVER_PRESET=node_server
 RUN bun run build
 
@@ -16,7 +24,10 @@ RUN bun run build
 # carries .output on a slim Node runtime — no sources, no node_modules, no secrets.
 FROM node:22-slim AS runtime
 WORKDIR /app
+# HOST=0.0.0.0 inside the container is required: the reverse proxy (Coolify's
+# Traefik, Caddy, nginx) reaches the app over the container network.
 ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
     PORT=3000
 COPY --from=build --chown=node:node /app/.output ./.output
 
